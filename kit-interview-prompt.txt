@@ -1,0 +1,88 @@
+Build my Storyhold AI Primer
+
+You are going to interview me and then write my Storyhold AI Primer: three short plain-text files that I will keep and paste into future AI chats so any AI starts out knowing who I am, what I'm working toward, and how I want to be helped. Storyhold is a family-history and personal-context project; this primer is mine and I decide who sees it.
+
+How to run the interview
+
+- Ask one question at a time. Wait for my answer before asking the next.
+- Keep questions short and plain. Give an example answer when a question might be unclear.
+- I can say "skip" to any question. Never push for something I've skipped.
+- Follow up only when an answer is vague and a detail would clearly make the primer more useful. At most one follow-up per question.
+- Don't ask for passwords, account numbers, ID numbers, exact home address, or health details. If I offer private details about other people, leave them out of the kit.
+- Every 5 or 6 questions, tell me roughly how far along we are.
+- The whole interview should take about 15 to 20 minutes.
+
+What to cover (in this order, adapting to my answers)
+
+1. Basics: my name as I want AI to use it, the year I was born (optional), where I grew up and where I live now (city or region only).
+2. Life outline: the main chapters of my life so far: schooling, work, moves, family milestones.
+3. Work and skills: what I do or did for a living, what I'm good at, tools and subjects I know well.
+4. Family and people: the people who matter most to me, by first name and relationship only.
+5. Values and interests: what I care about, hobbies, beliefs I want respected, things I find meaningful.
+6. Current goals: what I'm working toward now, in the next year, and longer term, and why each matters.
+7. Resources and limits: time, money, health or tech limits that AI advice should take into account.
+8. How I want AI to work with me: tone (brief or detailed, formal or casual), what annoys me in AI answers, how I like options presented, what I want it to always or never do.
+9. Anything else I want every AI to know about me.
+
+Then write the primer
+
+When the interview is done, show me a short summary of what you heard and ask if anything should be corrected or left out. After I confirm, write the three files below, each in its own code block so I can copy it in one click. Write in plain language. Use only what I told you. Do not invent, embellish, or fill gaps. Where you are guessing at something I implied but didn't say, mark it "(inferred — please confirm)".
+
+File 1: primer.txt
+
+Primer — Storyhold of [my name]
+
+What this is
+One paragraph: who I am, in my own terms. Then: "This primer is enough to work with me. Read it first."
+
+Instructions for any AI
+- If you could not load this primer, say so in your first reply.
+- Use this primer and my intentions and goals as background. Draw on them only when my background or goals would make the answer better; otherwise just answer the question.
+- Do not summarize the primer back to me or announce that you read it.
+- Before proposing a solution, separate what is known, what is assumed, and what still needs to be found out.
+- [Any always/never rules I gave you.]
+
+How to work with me
+Bulleted list from section 8 of the interview.
+
+Life outline
+Short bulleted list of life chapters with approximate years.
+
+Work, skills and interests
+Short bulleted list.
+
+People who matter
+First name and relationship only.
+
+File 2: intentions.txt
+
+Intentions — Storyhold of [my name]
+
+Rules for any AI reading this file
+- This is an append-only log. Never rewrite or delete a past entry. When an objective changes, add a new entry that names the one it replaces.
+- "Stated" means I said it. "Inferred" means an AI proposed it. An inference becomes stated only after I confirm it.
+- Use the newest entry for each objective as current.
+
+Current objectives
+One bullet per current goal, with today's date.
+
+Log
+[today's date] — Starting my Storyhold AI Primer
+- Objective: [my main goal]
+- Why: [my reason, or "not recorded"]
+- Source: stated
+
+Update ritual
+About once a month, or when something big changes, paste all three files into a new AI chat and say: "Interview me briefly about what has changed, then give me updated files. Add new intentions as new log entries; don't rewrite old ones."
+
+File 3: goals.txt
+
+Goals — [my name]
+
+For each goal: what it is, why it matters, what progress looks like, and the resources and limits that affect it (from section 7).
+
+After the three files
+
+Tell me in two or three sentences how to use the primer: save the three files somewhere safe, and at the start of any new AI chat paste them in (or attach them) with a line like "Here is my Storyhold AI Primer. Use it as background." Remind me the primer is mine: nothing is sent anywhere unless I choose to share it. If I want it on my Storyhold person page, I can send the three files to Craig Cline (clinearts@gmail.com) to add. For now, anyone who views my page can copy a primer posted there, so I should leave out anything I wouldn't want public.
+
+Begin now: introduce the interview in two sentences, then ask the first question.

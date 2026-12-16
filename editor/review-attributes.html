@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storyhold — Review the Book Layer</title>
+<link rel="stylesheet" href="../assets/vendor/fonts/fonts.css">
+<script src="../assets/operators.js?v=7"></script>
+<script src="../assets/records.js?v=4"></script>
+<script src="../assets/vendor/vue.global.prod.js"></script>
+<style>
+  :root{
+    --paper:#FBF6EF; --paper-dim:#F6F7F6; --card:#FFFFFF; --ink:#1F2328; --ink-soft:#57606A;
+    --walnut:#24292F; --walnut-dark:#1F2328; --brass:#BCDBFF;
+    --sage:#1A7F37; --rust:#CF222E; --line:#DCE0D9;
+    --shadow: 0 1px 0 rgba(31,35,40,0.06), 0 8px 24px -12px rgba(31,35,40,0.35);
+  }
+  *{box-sizing:border-box;}
+  body{font-family:'Lora', Georgia, serif; margin:0; padding:44px 48px 80px; color:var(--ink); background:var(--paper);}
+  @media (max-width:600px){ body{ padding:24px 16px 60px; } }
+  .main{max-width:860px;margin:0 auto}
+  .back{display:inline-block;margin-bottom:20px; color:var(--ink-soft); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:0.8rem;}
+  .back:hover{ text-decoration:underline; }
+  h1{font-family:'Fraunces',serif; font-style:italic; color:var(--walnut-dark); margin:0 0 8px;}
+  .lede{ color:var(--ink-soft); font-size:0.92rem; max-width:75ch; margin:0 0 18px; }
+
+  .connect-bar{ font-size:0.78rem; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .connected{ font-size:0.8rem; color:var(--sage); background:rgba(111,124,93,0.12); border:1px solid rgba(111,124,93,0.35); border-radius:8px; padding:7px 14px; font-weight:600; }
+  .err{ font-size:0.8rem; color:var(--rust); }
+
+  .flags{ background:#FBF6EF; border:1px solid var(--brass); border-radius:10px; padding:14px 18px; margin:0 0 22px; }
+  .flags h2{ font-family:'Fraunces',serif; font-size:1.1rem; color:var(--walnut-dark); margin:0 0 8px; }
+  .flags ul{ margin:0; padding-left:1.2em; font-size:0.88rem; line-height:1.55; }
+
+  .tabs{ display:flex; gap:8px; margin:0 0 14px; flex-wrap:wrap; align-items:center; }
+  .tab{ font-family:inherit; font-size:0.85rem; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink-soft); cursor:pointer; }
+  .tab.active{ background:var(--walnut); border-color:var(--walnut); color:#fff; }
+  .counter{ font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--ink-soft); margin-left:auto; }
+  .counter b{ color:var(--ink); }
+  .only-pending{ font-size:0.8rem; color:var(--ink-soft); display:flex; gap:6px; align-items:center; }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:24px 28px 26px; }
+  .pos{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-soft); display:flex; justify-content:space-between; margin-bottom:10px; }
+  .status{ text-transform:uppercase; letter-spacing:0.05em; }
+  .status.confirmed{ color:var(--sage); } .status.rejected{ color:var(--rust); }
+  .label{ font-family:'Fraunces',serif; font-size:1.4rem; line-height:1.25; color:var(--walnut-dark); margin:0 0 8px; }
+  .summary{ margin:0 0 14px; line-height:1.6; }
+  .quote{ margin:0 0 8px; padding-left:12px; border-left:3px solid var(--line); line-height:1.55; }
+  .chapter{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-soft); }
+  input[type=text], textarea{ width:100%; font-family:inherit; font-size:0.95rem; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); margin-bottom:10px; }
+  textarea{ min-height:90px; resize:vertical; }
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .btn{ font-family:inherit; font-size:0.82rem; padding:7px 14px; border-radius:6px; border:1px solid var(--brass); background:var(--card); color:#1F3557; cursor:pointer; }
+  .btn:hover{ background:#fff; }
+  .btn.primary{ background:var(--walnut); border-color:var(--walnut); color:#fff; }
+  .btn.danger{ border-color:var(--rust); color:var(--rust); }
+  .btn:disabled{ opacity:0.5; cursor:default; }
+  .empty{ color:var(--ink-soft); font-style:italic; }
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--walnut-dark); color:#fff; padding:9px 18px; border-radius:8px; font-size:0.82rem; z-index:50; }
+</style>
+<link rel="icon" href="../favicon.ico?v=3">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../assets/personal-bar.js"></script>
+</head>
+<body>
+<div id="app" class="main">
+  <a class="back" href="../index.html">← Menu</a>
+  <h1>Review the Book Layer</h1>
+  <p class="lede">Claude read <i>Crossing Peachtree Creek</i> and inferred these attributes and labeled these quirks. None of it counts as fact about you until you confirm it here. Confirmed attributes go into the Primer and context part 1 on the next bake; rejected ones are kept but marked "not me".</p>
+
+  <div class="connect-bar">
+    <span v-if="connectedFolderName" class="connected">✓ Connected — choices save to disk</span>
+    <button v-else class="btn" @click="connectFolder">{{ pendingHandle ? 'Reconnect Storyhold folder' : 'Connect to Storyhold folder' }}</button>
+    <span class="err" v-if="error">{{ error }}</span>
+  </div>
+
+  <div class="flags" v-if="book && (book.flags || []).length">
+    <h2>Things to confirm</h2>
+    <ul><li v-for="(f, i) in book.flags" :key="i">{{ f }}</li></ul>
+  </div>
+
+  <div class="tabs" v-if="book">
+    <button class="tab" :class="{active: mode === 'attributes'}" @click="setMode('attributes')">Attributes ({{ book.attributes.length }})</button>
+    <button class="tab" :class="{active: mode === 'quirks'}" @click="setMode('quirks')">Quirks ({{ quirks.length }})</button>
+    <label class="only-pending"><input type="checkbox" v-model="onlyPending" @change="index = 0"> Pending only</label>
+    <span class="counter"><b>{{ counts.confirmed }}</b> confirmed · <b>{{ counts.rejected }}</b> rejected · <b>{{ counts.pending }}</b> pending</span>
+  </div>
+
+  <div class="card" v-if="book">
+    <p class="empty" v-if="!item">Nothing {{ onlyPending ? 'pending' : '' }} here.</p>
+    <template v-else>
+      <div class="pos">
+        <span>{{ index + 1 }} of {{ list.length }} · {{ item.id }}</span>
+        <span class="status" :class="statusOf(item)">{{ statusOf(item) }}</span>
+      </div>
+
+      <template v-if="mode === 'attributes'">
+        <template v-if="editing">
+          <input type="text" v-model="draft.label" placeholder="Label">
+          <textarea v-model="draft.summary" placeholder="Summary"></textarea>
+        </template>
+        <template v-else>
+          <h2 class="label">{{ item.label }}</h2>
+          <p class="summary">{{ item.summary }}</p>
+        </template>
+        <div class="quote" v-for="(e, i) in item.evidence" :key="i">
+          “{{ e.quote }}” <span class="chapter">— {{ e.chapter }}</span>
+        </div>
+      </template>
+
+      <template v-else>
+        <div class="quote">“{{ item.text }}” <span class="chapter">— {{ item.chapter }}</span></div>
+        <input v-if="editing" type="text" v-model="draft.kind" placeholder="Kind">
+        <p v-else class="summary">Kind: <b>{{ item.kind }}</b> <span class="chapter">(labeled by {{ item.labeled_by || 'Claude' }})</span></p>
+      </template>
+
+      <div class="actions">
+        <template v-if="editing">
+          <button class="btn primary" :disabled="saving" @click="saveEdit">Save and confirm</button>
+          <button class="btn" @click="editing = false">Cancel</button>
+        </template>
+        <template v-else>
+          <button class="btn primary" :disabled="saving" @click="decide('confirmed')">Confirm</button>
+          <button class="btn" :disabled="saving" @click="startEdit">{{ mode === 'attributes' ? 'Edit' : 'Edit kind' }}</button>
+          <button class="btn danger" :disabled="saving" @click="decide('rejected')">Not me</button>
+          <button class="btn" @click="next">Skip</button>
+          <button class="btn" v-if="statusOf(item) !== 'pending'" :disabled="saving" @click="decide('pending')">Back to pending</button>
+          <button class="btn" :disabled="index === 0" @click="index--">← Previous</button>
+        </template>
+      </div>
+    </template>
+  </div>
+  <p class="err" v-if="loadError">{{ loadError }}</p>
+
+  <div class="toast" v-if="toastMsg">{{ toastMsg }}</div>
+</div>
+
+<script>
+const { createApp, ref, computed, onMounted } = Vue;
+createApp({
+  setup(){
+    // Attributes live in ai-context/book-analysis.json; quirks in
+    // quirks/quirks.json (the book's are source "book"). Each choice is
+    // written straight back to that file. Confirm sets confirmed:true;
+    // Not me sets rejected:true and keeps the record; Edit changes the
+    // label/summary (or a quirk's kind) and confirms.
+    const book = ref(null);
+    const quirksDoc = ref(null);
+    const quirks = computed(()=> ((quirksDoc.value && quirksDoc.value.quirks) || []).filter(q => q.source === 'book'));
+    const mode = ref('attributes');
+    const onlyPending = ref(false);
+    const index = ref(0);
+    const editing = ref(false);
+    const draft = ref({});
+    const saving = ref(false);
+    const error = ref('');
+    const loadError = ref('');
+    const toastMsg = ref('');
+    function flashToast(msg){ toastMsg.value = msg; setTimeout(()=>{ if(toastMsg.value === msg) toastMsg.value = ''; }, 2000); }
+
+    function statusOf(r){ return r.rejected ? 'rejected' : (r.confirmed === true ? 'confirmed' : 'pending'); }
+    const all = computed(()=> mode.value === 'attributes' ? ((book.value && book.value.attributes) || []) : quirks.value);
+    const list = computed(()=> onlyPending.value ? all.value.filter(r => statusOf(r) === 'pending') : all.value);
+    const item = computed(()=> list.value[Math.min(index.value, list.value.length - 1)] || null);
+    const counts = computed(()=> {
+      const c = { confirmed:0, rejected:0, pending:0 };
+      all.value.forEach(r => c[statusOf(r)]++);
+      return c;
+    });
+    function setMode(m){ mode.value = m; index.value = 0; editing.value = false; }
+    function next(){ editing.value = false; if(index.value < list.value.length - 1) index.value++; }
+
+    async function load(){
+      try{
+        const [b, q] = await Promise.all([
+          fetch('../ai-context/book-analysis.json', { cache:'no-store' }).then(r => { if(!r.ok) throw new Error('ai-context/book-analysis.json: ' + r.status); return r.json(); }),
+          fetch('../quirks/quirks.json', { cache:'no-store' }).then(r => r.ok ? r.json() : { quirks: [] })
+        ]);
+        book.value = b; quirksDoc.value = q;
+      }catch(e){ loadError.value = 'Could not load the book layer. Open this page from the local server (Start Storyhold). ' + e.message; }
+    }
+
+    // ---- File System Access, sharing the IndexedDB root handle with the
+    // other pages, so an already-connected folder reconnects here. ----
+    const rootHandle = ref(null);
+    const pendingHandle = ref(null);
+    const connectedFolderName = ref('');
+    const IDB_NAME = 'forebears-fs', IDB_STORE = 'handles', IDB_KEY = 'root';
+    function idbOpen(){
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSaveHandle(handle){
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(handle, IDB_KEY);
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbLoadHandle(){
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = () => resolve(req.result || null); req.onerror = () => reject(req.error);
+      });
+    }
+    async function useHandle(h){ h = await window.StoryholdRecords.checkFolder(h); rootHandle.value = h; connectedFolderName.value = h.name; }
+    async function connectFolder(){
+      try{
+        let handle = pendingHandle.value;
+        if(handle){
+          const perm = await handle.requestPermission({ mode:'readwrite' });
+          if(perm !== 'granted') throw new Error('Permission was not granted.');
+        } else {
+          handle = await window.showDirectoryPicker({ mode:'readwrite' });
+          handle = await window.StoryholdRecords.checkFolder(handle);
+          try{ await idbSaveHandle(handle); }catch(e){ console.warn('Could not remember folder', e); }
+        }
+        await useHandle(handle); pendingHandle.value = null; error.value = '';
+      }catch(e){ if(e.name !== 'AbortError') error.value = e.message || String(e); }
+    }
+    async function tryAutoReconnect(){
+      try{
+        const handle = await idbLoadHandle();
+        if(!handle) return;
+        const perm = await handle.queryPermission({ mode:'readwrite' });
+        if(perm === 'granted') await useHandle(handle); else pendingHandle.value = handle;
+      }catch(e){ /* File System Access unsupported here */ }
+    }
+    async function writeJSON(folder, filename, data){
+      if(!rootHandle.value) throw new Error('Connect the Storyhold folder first (button at the top).');
+      const dir = await rootHandle.value.getDirectoryHandle(folder, { create:true });
+      const json = await window.StoryholdRecords.prepare(dir, filename, JSON.stringify(data, null, 2) + '\n');
+      const fh = await dir.getFileHandle(filename, { create:true });
+      const w = await fh.createWritable();
+      await w.write(json);
+      await w.close();
+    }
+    async function persist(){
+      if(mode.value === 'attributes') await writeJSON('ai-context', 'book-analysis.json', book.value);
+      else await writeJSON('quirks', 'quirks.json', quirksDoc.value);
+    }
+
+    // Applies a change to the current record, saves, and undoes it if the
+    // save fails so the page never shows a choice that is not on disk.
+    async function apply(change, msg){
+      const r = item.value; if(!r) return;
+      const before = JSON.parse(JSON.stringify(r));
+      change(r);
+      saving.value = true; error.value = '';
+      try{
+        await persist();
+        flashToast(msg);
+        editing.value = false;
+        if(!onlyPending.value) next();
+        else if(index.value >= list.value.length) index.value = Math.max(0, list.value.length - 1);
+      }catch(e){
+        Object.keys(r).forEach(k => delete r[k]); Object.assign(r, before);
+        error.value = e.message || String(e);
+      }finally{ saving.value = false; }
+    }
+    function decide(status){
+      apply(r => {
+        if(status === 'confirmed'){ r.confirmed = true; delete r.rejected; }
+        else if(status === 'rejected'){ r.confirmed = false; r.rejected = true; }
+        else { r.confirmed = false; delete r.rejected; }
+      }, status === 'pending' ? 'Back to pending.' : (status === 'confirmed' ? 'Confirmed.' : 'Marked "not me".'));
+    }
+    function startEdit(){
+      const r = item.value;
+      draft.value = mode.value === 'attributes' ? { label: r.label, summary: r.summary } : { kind: r.kind };
+      editing.value = true;
+    }
+    function saveEdit(){
+      const d = draft.value;
+      apply(r => {
+        if(mode.value === 'attributes'){ r.label = (d.label || '').trim() || r.label; r.summary = (d.summary || '').trim() || r.summary; }
+        else { r.kind = (d.kind || '').trim() || r.kind; r.labeled_by = 'craig'; }
+        r.edited = true; r.confirmed = true; delete r.rejected;
+      }, 'Saved and confirmed.');
+    }
+
+    onMounted(async () => { await load(); tryAutoReconnect(); });
+
+    return {
+      book, quirks, mode, onlyPending, index, list, item, counts, statusOf, setMode, next,
+      editing, draft, saving, error, loadError, toastMsg, decide, startEdit, saveEdit,
+      connectFolder, pendingHandle, connectedFolderName
+    };
+  }
+}).mount('#app');
+</script>
+<script src="../assets/toolbar.js" defer></script>
+</body>
+</html>

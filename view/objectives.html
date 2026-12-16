@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storyhold — Objectives</title>
+<!-- Objectives: one card per project (aim, goals, last check-in, next step)
+     and an attention budget. Built from Craig's "Intentions dashboard"
+     design (Dec 2, 2026). Data: ai-context/objectives.json, written through
+     assets/store.js: the connected Storyhold folder (same folder handle as
+     lifeline.html) or, without one, this browser.
+     Published as an example: generate-archive.js publishes this page with
+     Craig's objectives.json (and nothing else from ai-context/). A visitor
+     starts from that board; anything they change is kept in their own
+     browser. Family copies never include it. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vendor/fonts/fonts.css">
+<script src="../assets/vendor/vue.global.prod.js"></script>
+<script src="../assets/store.js?v=1"></script>
+<style>
+body{margin:0;background:radial-gradient(1200px 600px at 15% -10%, #FDF9EF 0%, transparent 60%), #F8F3E8}
+[v-cloak]{display:none}
+.wrap{box-sizing:border-box;width:100%;min-height:100vh;padding:16px 24px 64px;font-family:Inter,system-ui,sans-serif;color:#262B26}
+.inner{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.wrap a{color:#2C5A43}.wrap a:hover{color:#1F3D2F}
+.sg{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.s-ontrack{background:#DDE9E0;color:#1F3D2F}.s-done{background:#2C5A43;color:#FFFFFF}
+.s-atrisk{background:#F6DFD0;color:#8A2A18}.s-stalled{background:#7E2416;color:#FFFFFF}
+.s-partial{background:#F1E6C8;color:#7A5E22}.s-idea{background:#EFE8D8;color:#57604F}
+.s-paused{background:#E3DCCB;color:#3A3F37}
+.f-fresh{color:#1F3D2F;background:#DDE9E0}.f-aging{color:#8A2A18;background:#F6DFD0}.f-stale{color:#FFFFFF;background:#A2321F}
+.fbtn{font:500 14px Inter,system-ui,sans-serif;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid #E0D6BF;background:#FFFFFF;color:#262B26;cursor:pointer}
+.fbtn.on{background:#1F3D2F;color:#FFFFFF;border-color:#1F3D2F}
+.fbtn:disabled{opacity:.45;cursor:default}
+.tbtn{font:500 13px Inter,system-ui,sans-serif;padding:8px 12px;min-height:44px;border:none;background:transparent;color:#2C5A43;cursor:pointer}
+.tbtn:hover{text-decoration:underline}
+.tbtn.danger{color:#A2321F}
+
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#57604F}
+h1{margin:0;font-size:40px;font-weight:700}
+.sub{font-size:15px;color:#57604F}
+h2{margin:0;font-weight:600}
+.note{font-size:13px;color:#57604F;line-height:1.5}
+
+/* The header: a dark green banner with the page name, the three counts and the attention budget. */
+.hero{position:relative;overflow:hidden;margin-bottom:-8px;border-radius:16px;padding:18px 24px 14px;color:#FFFDF6;
+  background:radial-gradient(90% 140% at 100% 0%, rgba(198,164,92,0.2), transparent 55%), #1F3D2F;
+  border:4px solid #1F3D2F;
+  box-shadow:0 0 0 2px #B08D45, 0 2px 4px rgba(20,40,30,0.18), 0 22px 44px -16px rgba(20,40,30,0.6)}
+.hero-row{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.hero-row .hero-right{justify-content:flex-start}
+.hero-title{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(24px,3.2vw,34px);line-height:1.15;letter-spacing:-0.01em;color:#FFFDF6;padding-left:12px;border-left:3px solid #B08D45}
+@media (max-width:520px){ .hero{padding:16px 16px 12px} .hero-title{font-size:19px} }
+.hero-sub{margin-top:4px;font-size:14px;color:#E3CF9C}
+.hero-tag{font-weight:400;font-style:italic;font-size:0.6em;color:#E3CF9C;letter-spacing:0}
+/* Connect messages / email: dark green switches with white trim. */
+.links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.link{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:#FFFDF6;user-select:none}
+.link input{position:absolute;opacity:0;width:1px;height:1px}
+.link .sw{position:relative;flex:none;width:36px;height:20px;border-radius:999px;background:#163024;border:2px solid #FFFFFF;box-sizing:border-box;transition:background .15s ease}
+.link .sw::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#FFFFFF;transition:transform .15s ease}
+.link input:checked + .sw{background:#2E8B4E}
+.link input:checked + .sw::after{transform:translateX(16px)}
+.link input:focus-visible + .sw{outline:2px solid #C6A45C;outline-offset:2px}
+.link-name{font-weight:600}
+.link-again{font:inherit;font-size:11px;color:#E3CF9C;background:none;border:1px solid rgba(227,207,156,0.55);border-radius:999px;padding:2px 9px;cursor:pointer}
+.link-again:hover{color:#FFFDF6;border-color:#FFFDF6}
+/* The Connect email pop-up: a dark green card like the banner, then a white card to paste into. */
+.em-back{position:fixed;inset:0;z-index:6000;background:rgba(20,30,24,0.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto}
+.em-modal{width:100%;max-width:640px;background:#FBF6EF;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.5)}
+.em-hero{background:radial-gradient(90% 140% at 100% 0%, rgba(198,164,92,0.2), transparent 55%), #1F3D2F;border:4px solid #1F3D2F;box-shadow:0 0 0 2px #B08D45;border-radius:14px;padding:16px 18px;color:#FFFDF6}
+.em-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.em-title{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:26px;line-height:1.2;color:#FFFDF6;padding-left:12px;border-left:3px solid #B08D45}
+.em-tag{font-weight:400;font-style:italic;font-size:0.58em;color:#E3CF9C}
+.em-x{background:none;border:0;color:#E3CF9C;font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+.em-x:hover{color:#FFFDF6}
+.em-step{font-size:11.5px;letter-spacing:0.07em;text-transform:uppercase;color:#C6A45C;margin:14px 0 6px;font-weight:600}
+.em-step.dark{color:#8A6A2A;margin-top:0}
+.em-primer{background:#163024;border:1px solid rgba(198,164,92,0.45);border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.55;color:#F3EEDF;max-height:240px;overflow-y:auto}
+.em-primer h1,.em-primer h2{font-size:14px;margin:10px 0 4px;color:#FFFDF6}
+.em-primer h1{font-size:16px;margin-top:2px}
+.em-primer p{margin:4px 0}
+.em-primer ul{margin:4px 0;padding-left:20px}
+.em-primer strong{color:#E3CF9C;font-weight:600}
+.em-primer pre{background:#0F241A;border-radius:6px;padding:8px;font-size:11.5px;white-space:pre-wrap;color:#D8E8DC}
+.em-primer code{font-size:12px;color:#D8E8DC}
+.em-row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.em-copy{background:#2E8B4E;border:1px solid #A7D7B4;color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.em-copy:hover{background:#23743F}
+.em-days{font-size:12px;color:#E3CF9C;display:inline-flex;align-items:center;gap:6px}
+.em-days select{font:inherit;font-size:12px;background:#163024;color:#FFFDF6;border:1px solid rgba(255,253,246,0.55);border-radius:999px;padding:4px 8px}
+.em-hint{font-size:12px;color:#E3CF9C}
+.em-card{background:#FFFFFF;border:1px solid #E8DCC0;border-radius:14px;padding:14px 16px;color:#262B26}
+.em-paste{width:100%;box-sizing:border-box;min-height:110px;border:1px solid #D9CCAE;border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#262B26;background:#FFFDF8;resize:vertical}
+.em-err{margin-top:6px;font-size:12.5px;color:#A2321F}
+.em-ok{margin-top:6px;font-size:12.5px;color:#1A7F37}
+.em-sug{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid #F0E7D3;font-size:13.5px;cursor:pointer}
+.em-sug.off{opacity:0.75;cursor:default}
+.em-sug input{margin-top:3px}
+.em-kind{flex:none;font-size:11px;padding:1px 8px;border-radius:999px;background:#E8F3EB;color:#14532D;white-space:nowrap}
+.em-kind.notice{background:#FFF6E0;color:#5C4300}
+.em-proj{font-weight:600}
+.em-why{display:block;font-size:12px;color:#6B6F66}
+.em-prob{display:block;font-size:12px;color:#A2321F}
+.em-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.em-status{font-size:12px;color:#57604F;display:inline-flex;align-items:center;gap:6px}
+.em-add{background:#1A7F37;border:1px solid #1A7F37;color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.em-add:hover{background:#146C2E}
+.ai-btn{font:inherit;font-size:11.5px;font-weight:600;color:#1F3D2F;background:#E3CF9C;border:1px solid #FFFFFF;border-radius:999px;padding:4px 12px;cursor:pointer}
+.ai-btn:hover{background:#FFFDF6}
+.em-title.dark{color:#1F3D2F;font-size:22px}
+.em-x.dark{color:#8A6A2A}
+.em-paste.big{min-height:260px}
+.em-row.light{margin-top:8px}
+.em-import{background:#1F3D2F;border:1px solid #1F3D2F;color:#FFFDF6;border-radius:999px;padding:7px 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.em-import:disabled{opacity:0.5;cursor:default}
+.em-step.warn{color:#A2321F}
+.em-pick{font:inherit;font-size:12px;border:1px solid #D9CCAE;border-radius:6px;padding:3px 6px;background:#FFFDF8;max-width:180px}
+/* An AI's observation: muted, labeled, and the person's to judge or delete. */
+.notices{margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.notices.general{margin:0 0 14px}
+.notice{display:flex;align-items:baseline;gap:8px;font-size:12.5px;color:#6B6F66;background:#F7F3EA;border:1px dashed #D9CCAE;border-radius:8px;padding:6px 10px}
+.notice-lab{flex:none;font-size:10.5px;letter-spacing:0.04em;text-transform:uppercase;color:#8A6A2A}
+.notice-t{flex:1;font-style:italic}
+.notice-why{font-style:normal;color:#8A8F86}
+.notice-x{flex:none;background:none;border:0;color:#8A8F86;font-size:16px;line-height:1;cursor:pointer}
+.notice-x:hover{color:#A2321F}
+.em-done{margin-top:10px;background:#E8F3EB;border:1px solid #1A7F37;border-radius:8px;padding:8px 12px;font-size:13px;color:#14532D}
+/* After each switch: a green dot when connected, red when not. */
+.link-dot{flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid #FFFFFF;box-sizing:border-box}
+.link-dot.no{background:#D1242F}
+.link-dot.yes{background:#3FB950}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.hero-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+/* The filters, 20% smaller than the page's other buttons. */
+.fbtn.sm{font-size:11.2px;padding:8px 13px;min-height:35px;border-radius:8px}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.title-row .hero-sub{margin-top:0}
+/* + New project: a green pill beside the title, the size of the filters. */
+.fbtn.new-pill{border-radius:999px;background:#1A7F37;border-color:#1A7F37;color:#FFFFFF;font-weight:600;
+  box-shadow:0 2px 3px rgba(0,0,0,0.18), 0 6px 14px -6px rgba(20,60,35,0.55)}
+.fbtn.new-pill:hover{background:#146C2E;border-color:#146C2E}
+/* On the dark green banner: the chosen filter in gold, + New project a brighter green with a light edge. */
+.hero .fbtn.on{background:#C6A45C;border-color:#C6A45C;color:#1F3D2F;font-weight:600}
+.hero .fbtn.new-pill{background:#2E8B4E;border-color:#A7D7B4}
+.hero .fbtn.new-pill:hover{background:#23743F}
+.stat{box-sizing:border-box;display:flex;align-items:center;gap:5px;min-height:35px;padding:8px 13px;background:#FFFFFF;border:1px solid #E8DCC0;border-radius:8px;box-shadow:0 1px 2px rgba(20,24,30,0.05)}
+/* A count: the number and its words on one line, the size of the filter pills beside it. */
+.stat b{font-size:13px;font-weight:700;line-height:1;color:#262B26}
+.stat span{font-size:11.2px;line-height:1;color:#57604F;white-space:nowrap}
+.stat.warn b{color:#A2321F}
+.budget{margin-top:12px;padding-top:9px;border-top:1px solid rgba(198,164,92,0.45)}
+.budget-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:12px;color:#E3CF9C}
+.budget-top b{font-weight:600;color:#C6A45C;letter-spacing:0.06em;text-transform:uppercase;font-size:11px}
+.budget-top .free{font-weight:600;color:#FFFFFF}
+.bar{display:flex;width:100%;height:20px;margin-top:6px;border-radius:7px;overflow:hidden;background:rgba(255,253,246,0.14)}
+/* Each project's name and share in white inside its part of the bar. */
+.seg{transition:width .2s ease;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 6px;box-sizing:border-box;color:#FFFFFF;font-size:11px;font-weight:600;line-height:1}
+.budget .note{margin-top:6px;font-size:11px;color:#C9D3C4;line-height:1.4}
+.budget-save{margin-top:6px;font-size:11px;line-height:1.4;color:#E3CF9C}
+.hero .save .ok{color:#E3CF9C}
+.hero .save .warn{color:#F4A48F}
+
+.save{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#57604F}
+.save .ok{color:#1F3D2F}
+.save .warn{color:#A2321F;font-weight:600}
+.store-bar{margin:-12px 0 -12px}
+.store-bar:empty{display:none}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px;align-items:start}
+/* Every project card the same warm off-white. */
+.card{background:#FFFCF7;border:1px solid #EADFC9;border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(20,24,30,0.08), 0 14px 32px -14px rgba(20,40,30,0.38)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h2{font-size:22px}
+.aim{font-size:15px;line-height:1.45;color:#3A3F37}
+.goals{display:flex;flex-direction:column;gap:8px;border-top:1px solid #E8DFCB;padding-top:12px}
+.goal{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.goal-t{font-size:14px;line-height:1.4;flex:1}
+/* Drag to sort: the grip on a card's title and on each goal. A gold bar shows where it will land. */
+.grip{flex:none;align-self:center;width:22px;min-height:28px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:#B5AE9A;cursor:grab;border-radius:6px;font-size:15px;letter-spacing:-2px;padding:0;touch-action:none}
+.grip:hover{color:#57604F;background:#F1EBDC}
+.grip:active{cursor:grabbing}
+.card.dragging,.goal.dragging{opacity:0.45}
+.card.drop-before{box-shadow:0 -4px 0 0 #B08D45, 0 1px 2px rgba(20,24,30,0.08), 0 14px 32px -14px rgba(20,40,30,0.38)}
+.card.drop-after{box-shadow:0 4px 0 0 #B08D45, 0 1px 2px rgba(20,24,30,0.08), 0 14px 32px -14px rgba(20,40,30,0.38)}
+.goal.drop-before{box-shadow:0 -2px 0 0 #B08D45}
+.goal.drop-after{box-shadow:0 2px 0 0 #B08D45}
+.card-title{display:flex;align-items:center;gap:6px;min-width:0}
+select.pill{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;font-family:inherit;text-align:center}
+select.pill:focus-visible{outline:2px solid #2C5A43;outline-offset:2px}
+.next{background:#F1EBDC;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4}
+.alloc{display:flex;align-items:center;gap:10px}
+.swatch{width:12px;height:12px;border-radius:3px}
+.alloc-t{font-size:14px;font-weight:600;flex-grow:1}
+.foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.last{font-size:13px;color:#57604F}
+.log{display:flex;flex-direction:column;gap:10px;border-left:2px solid #E0D6BF;padding-left:14px}
+.log-d{font-size:12px;font-weight:600;color:#57604F}
+.log-t{font-size:14px;line-height:1.4}
+
+.in{font:400 14px Inter,system-ui,sans-serif;color:#262B26;border:1px solid #E0D6BF;border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box;background:#FFFFFF}
+textarea.in{min-height:64px;resize:vertical;line-height:1.4}
+.in.big{font:600 20px 'Space Grotesk',Inter,sans-serif}
+.lbl{font-size:12px;font-weight:600;color:#57604F;margin-bottom:4px;display:block}
+.row{display:flex;gap:8px;align-items:center}
+.x{border:none;background:transparent;color:#57604F;font-size:18px;cursor:pointer;min-width:32px;min-height:32px;border-radius:6px}
+.x:hover{background:#F1EBDC;color:#A2321F}
+.checkin{display:flex;flex-direction:column;gap:8px}
+.empty{font-size:14px;color:#57604F}
+
+/* Claude suggests, Craig edits: a line Claude wrote carries a "suggested"
+   mark; clicking the line edits it in place (see ed below). */
+.sug{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#F1E6C8;color:#7A5E22;vertical-align:1px;cursor:help;white-space:nowrap}
+.sline{cursor:pointer;border-radius:6px}
+.prop{display:flex;flex-direction:column;gap:6px;background:#FBF6EA;border:1px dashed #D9C79A;border-radius:10px;padding:8px 12px}
+.prop-ev{font-size:13px;color:#57604F;line-height:1.4;font-style:italic}
+.prop-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.log-ev{font-size:13px;color:#57604F;line-height:1.4}
+.log-ev a{color:#2C5A43;word-break:break-all}
+.sline:hover{box-shadow:0 0 0 2px #F1E6C8}
+.sline:focus-visible{outline:2px solid #2C5A43;outline-offset:2px}
+button.pill{border:0;cursor:pointer;font-family:inherit}
+.ied{display:flex;flex-direction:column;gap:8px;background:#FBF5E6;border-radius:10px;padding:10px 12px}
+.ied .was{font-size:12px;color:#57604F;line-height:1.4}
+.ied .warn{font-size:13px;color:#A2321F;font-weight:600}
+.status-line{font-size:14px}
+.hist{display:flex;flex-direction:column;gap:10px;border-left:2px solid #F1E6C8;padding-left:14px}
+.who{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;margin-right:6px}
+.w-claude{background:#F1E6C8;color:#7A5E22}.w-craig{background:#DDE9E0;color:#1F3D2F}
+.hist-was{font-size:13px;color:#57604F;line-height:1.4}
+</style>
+<script src="../assets/personal-bar.js"></script>
+</head>
+<body>
+<div id="app" class="wrap" v-cloak>
+<div class="inner">
+
+  <header class="hero">
+    <div class="hero-row">
+      <div>
+        <!-- The title, with + New project beside it. -->
+        <div class="title-row">
+          <h1 class="hero-title">Objectives<span class="hero-tag"> - Plan the changes you want in life.</span></h1>
+          <button class="fbtn sm new-pill" @click="addProject">+ New project</button>
+        </div>
+      </div>
+      <div class="hero-right">
+      <!-- Which projects show: the four filters, beside the counts. -->
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button v-for="f in filters" :key="f.id" class="fbtn sm" :class="{on: filter === f.id}" @click="filter = f.id">{{ f.label }}</button>
+      </div>
+      <!-- Connect messages / email: dark green switches with white trim. The
+           word after each says whether a connection really exists, which
+           the switch alone doesn't make true (Craig, Dec 14, 2026). -->
+      <div class="links" role="group" aria-label="Connections">
+        <label class="link" v-for="c in links" :key="c.id">
+          <input type="checkbox" role="switch" :checked="!!data.settings.connect[c.id]" @change="setLink(c.id, $event.target.checked)">
+          <span class="sw" aria-hidden="true"></span>
+          <span class="link-name">{{ c.label }}</span>
+          <span class="link-dot" :class="linkIsConnected(c.id) ? 'yes' : 'no'" role="img" :aria-label="linkTitle(c.id)" :title="linkTitle(c.id)"></span>
+          <button v-if="c.id === 'email' && data.settings.connect.email" type="button" class="link-again" @click.prevent="openEmail">Check email</button>
+        </label>
+        <button type="button" class="ai-btn" @click="askYourAi" title="Copy the email-check prompt, filled in with your projects and the last 30 days">{{ em.askCopied ? '✓ Copied: paste it into your AI' : 'Ask your AI' }}</button>
+        <button type="button" class="ai-btn" @click="openPaste">Paste AI answer</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b class="sg">{{ activeCount }}</b><span>active projects</span></div>
+        <div class="stat"><b class="sg">{{ goalCount }}</b><span>open goals</span></div>
+        <div class="stat warn"><b class="sg">{{ staleCount }}</b><span>need a check-in</span></div>
+      </div>
+      </div>
+    </div>
+    <div class="budget">
+      <div class="budget-top"><b>Attention budget</b><span>{{ allocated }}% allocated · <span class="free">{{ remaining }}% free</span></span></div>
+      <div class="bar" role="img" :aria-label="'Attention allocated ' + allocated + '%, free ' + remaining + '%'">
+        <div class="seg" v-for="s in segments" :key="s.key" :style="{width: s.w, background: s.c}" :title="s.title"><template v-if="s.name">{{ s.name }} {{ s.share }}%</template></div>
+      </div>
+      <!-- Where changes go: read only, saving, or saved (the live status). -->
+      <div class="save budget-save">
+        <template v-if="loadError"><span class="warn">{{ loadError }}</span></template>
+        <template v-else-if="saveError"><span class="warn">{{ saveError }}</span></template>
+        <template v-else-if="!connected"><span :class="dirty ? 'warn' : ''">{{ dirty ? 'Changes not saved yet.' : 'Read only until you choose where to keep it.' }}</span></template>
+        <template v-else-if="saving">Saving…</template>
+        <template v-else-if="savedAt"><span class="ok">Saved {{ mode === 'browser' ? 'in this browser' : 'to ai-context/objectives.json' }} at {{ savedAt }}.</span></template>
+        <template v-else><span class="ok">Changes save as you make them.</span></template>
+      </div>
+    </div>
+  </header>
+
+  <div v-if="example" class="note" style="margin:-6px 0 12px">This is Craig's own Objectives board, shown as an example. You can try it: anything you change is kept only in your browser, and nothing is sent anywhere.</div>
+  <!-- Where it is kept, backups, and the buttons to connect (assets/store.js). -->
+  <div id="store-bar" class="store-bar"></div>
+
+
+  <div class="grid">
+    <div class="notices general" v-if="data.general_notices && data.general_notices.length">
+      <div class="notice" v-for="(n, i) in data.general_notices" :key="n.id || i"><span class="notice-lab">Observation - yours to judge</span><span class="notice-t">{{ n.t }}<span class="notice-why" v-if="n.why || n.d"> ({{ [n.why, fmtDate(n.d)].filter(Boolean).join(', ') }})</span></span><button class="notice-x" @click="dropNotice(data.general_notices, i)" title="Delete this observation" aria-label="Delete this observation">×</button></div>
+    </div>
+    <div class="card" v-for="p in shown" :key="p.id" :draggable="drag.armed === 'p:' + p.id"
+      :class="{dragging: drag.kind === 'p' && drag.id === p.id, 'drop-before': drag.kind === 'p' && drag.over === p.id && drag.before, 'drop-after': drag.kind === 'p' && drag.over === p.id && !drag.before}"
+      @dragstart="dragStart($event, 'p', p)" @dragover="dragOver($event, 'p', p)" @drop="dropOn($event, 'p', p)" @dragend="dragEnd">
+      <!-- Editing: name, aim, goals, next step, pause, delete -->
+      <template v-if="editing[p.id]">
+        <div><label class="lbl">Project</label><input class="in big" v-model="p.name" @change="save"></div>
+        <div><label class="lbl">Aim</label><textarea class="in" v-model="p.aim" @change="save"></textarea></div>
+        <div>
+          <label class="lbl">Goals</label>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="row" v-for="(g, i) in p.goals" :key="i">
+              <input class="in" v-model="g.t" @focus="hold(g, 't')" @change="editedHere(p, g, 't', 'goal:' + (i + 1))">
+              <button class="x" @click="removeGoal(p, i)" :aria-label="'Remove goal ' + g.t">×</button>
+            </div>
+            <div class="row">
+              <input class="in" v-model="newGoal[p.id]" placeholder="New goal" @keydown.enter="addGoal(p)">
+              <button class="fbtn" style="min-height:36px;padding:6px 14px" @click="addGoal(p)">Add</button>
+            </div>
+          </div>
+        </div>
+        <div><label class="lbl">Next step</label><textarea class="in" v-model="p.next" @focus="hold(p, 'next')" @change="editedHere(p, p, 'next', 'next_step')"></textarea></div>
+        <div class="foot">
+          <div>
+            <button class="tbtn" @click="togglePause(p)">{{ p.paused ? 'Resume project' : 'Pause project' }}</button>
+            <button class="tbtn danger" @click="deleteProject(p)">Delete project</button>
+          </div>
+          <button class="fbtn" style="min-height:36px;padding:6px 16px" @click="doneEditing(p)">Done</button>
+        </div>
+      </template>
+
+      <template v-else>
+        <div class="card-top">
+          <div class="card-title"><span class="grip" title="Drag to move this project" aria-hidden="true" @pointerdown="arm('p:' + p.id)" @pointerup="drag.armed = ''">⋮⋮</span><h2 class="sg">{{ p.name }}</h2></div>
+          <span class="pill" :class="freshCls(p)">{{ freshLabel(p) }}</span>
+        </div>
+        <!-- A new project Claude proposed (suggest_new_objective): Keep or Delete. -->
+        <div class="prop" v-if="p.proposed_new">
+          <div><span class="sug" style="margin-left:0;cursor:default">Suggested by AI</span> A new project</div>
+          <div class="prop-ev" v-if="evid(p, 'name')">{{ proposalEvidence(p, 'name') }}</div>
+          <div class="prop-act">
+            <button class="fbtn sm" @click="keepProposal(p)">Keep</button>
+            <button class="tbtn danger" @click="deleteProposal(p)">Delete</button>
+          </div>
+        </div>
+        <!-- Project status, shown as its own line while Claude's suggestion stands. -->
+        <inplace-editor v-if="isEd(p, 'status')" :ed="ed" @save="saveEdit" @cancel="cancelEdit"></inplace-editor>
+        <div v-else-if="sug(p, 'status')" class="status-line sline" v-bind="lineAttrs(p, p, 'status', 'status', 'Project status')"><span style="font-weight:600">Status:</span> {{ p.paused ? 'Paused' : 'Active' }}<span class="sug" :title="evid(p, 'status')">suggested</span></div>
+        <div class="aim"><span style="font-weight:600">Aim:</span> {{ p.aim }}</div>
+        <div class="goals">
+          <template v-for="(g, i) in p.goals" :key="i">
+            <div class="goal" :draggable="drag.armed === 'g:' + p.id + ':' + i"
+              :class="{dragging: drag.kind === 'g' && drag.pid === p.id && drag.i === i, 'drop-before': drag.kind === 'g' && drag.pid === p.id && drag.overI === i && drag.before, 'drop-after': drag.kind === 'g' && drag.pid === p.id && drag.overI === i && !drag.before}"
+              @dragstart="dragStart($event, 'g', p, i)" @dragover="dragOver($event, 'g', p, i)" @drop="dropOn($event, 'g', p, i)" @dragend="dragEnd">
+              <span v-if="p.goals.length > 1" class="grip" title="Drag to reorder this goal" aria-hidden="true" @pointerdown="arm('g:' + p.id + ':' + i)" @pointerup="drag.armed = ''">⋮⋮</span>
+              <inplace-editor v-if="isEd(g, 't')" :ed="ed" @save="saveEdit" @cancel="cancelEdit" style="flex:1"></inplace-editor>
+              <div v-else-if="g.proposed_new" class="goal-t sline" v-bind="lineAttrs(p, g, 't', 'goal:' + (i + 1), 'Goal ' + (i + 1))">{{ g.t }}<span class="sug" :title="evid(g, 't')">Suggested by AI</span></div>
+              <div v-else-if="sug(g, 't')" class="goal-t sline" v-bind="lineAttrs(p, g, 't', 'goal:' + (i + 1), 'Goal ' + (i + 1))">{{ g.t }}<span class="sug" :title="evid(g, 't')">suggested</span></div>
+              <div v-else class="goal-t">{{ g.t }}</div>
+              <span v-if="sug(g, 's') && !isEd(g, 's')" style="white-space:nowrap"><span class="sug" :title="evid(g, 's')">suggested</span>
+                <button class="pill" :class="'s-' + g.s" v-bind="lineAttrs(p, g, 's', 'goal_status:' + (i + 1), 'Status of goal ' + (i + 1))">{{ STATUS[g.s] }}</button></span>
+              <select v-else-if="!isEd(g, 's')" class="pill" :class="'s-' + g.s" :value="g.s" @change="setGoalStatus(p, g, i, $event.target.value)" :aria-label="'Status of ' + g.t">
+                <option v-for="(label, key) in STATUS" :key="key" :value="key">{{ label }}</option>
+              </select>
+            </div>
+            <inplace-editor v-if="isEd(g, 's')" :ed="ed" @save="saveEdit" @cancel="cancelEdit"></inplace-editor>
+            <!-- A new goal Claude proposed: its evidence, and Keep or Delete. -->
+            <div class="prop" v-if="g.proposed_new && !isEd(g, 't')">
+              <div class="prop-ev" v-if="evid(g, 't')">{{ proposalEvidence(g, 't') }}</div>
+              <div class="prop-act">
+                <button class="fbtn sm" @click="keepProposal(p, g)">Keep</button>
+                <button class="tbtn danger" @click="deleteProposal(p, g)">Delete</button>
+              </div>
+            </div>
+          </template>
+          <div class="empty" v-if="!p.goals.length">No goals yet. Use Edit to add one.</div>
+        </div>
+        <inplace-editor v-if="isEd(p, 'next')" :ed="ed" @save="saveEdit" @cancel="cancelEdit"></inplace-editor>
+        <div v-else-if="sug(p, 'next')" class="next sline" v-bind="lineAttrs(p, p, 'next', 'next_step', 'Next step')"><span style="font-weight:600">Next:</span> {{ p.next || '—' }}<span class="sug" :title="evid(p, 'next')">suggested</span></div>
+        <div v-else class="next"><span style="font-weight:600">Next:</span> {{ p.next || '—' }}</div>
+        <div class="alloc" v-if="!p.paused">
+          <span class="swatch" :style="{background: p.color}" aria-hidden="true"></span>
+          <div class="alloc-t">Attention: {{ p.share || 0 }}%</div>
+          <button class="fbtn" @click="less(p)" :disabled="!(p.share >= 5)" :aria-label="'Less attention to ' + p.name">−</button>
+          <button class="fbtn" @click="more(p)" :disabled="remaining < 5" :aria-label="'More attention to ' + p.name">+</button>
+        </div>
+        <div class="checkin" v-if="checkingIn[p.id]">
+          <label class="lbl" :for="'ci-' + p.id">Check-in for today ({{ fmtDate(today) }})</label>
+          <textarea class="in" :id="'ci-' + p.id" v-model="checkinText[p.id]" placeholder="What happened, what changed, what you decided."></textarea>
+          <div class="row">
+            <button class="fbtn" style="min-height:36px;padding:6px 14px" @click="addCheckin(p)" :disabled="!(checkinText[p.id] || '').trim()">Save check-in</button>
+            <button class="tbtn" @click="checkingIn[p.id] = false">Cancel</button>
+          </div>
+        </div>
+        <div class="notices" v-if="p.notices && p.notices.length">
+          <div class="notice" v-for="(n, i) in p.notices" :key="n.id || i"><span class="notice-lab">Observation - yours to judge</span><span class="notice-t">{{ n.t }}<span class="notice-why" v-if="n.why || n.d"> ({{ [n.why, fmtDate(n.d)].filter(Boolean).join(', ') }})</span></span><button class="notice-x" @click="dropNotice(p.notices, i)" title="Delete this observation" aria-label="Delete this observation">×</button></div>
+        </div>
+        <div class="foot">
+          <div class="last">Last check-in {{ lastLabel(p) }}</div>
+          <div>
+            <button class="tbtn" v-if="!checkingIn[p.id]" @click="checkingIn[p.id] = true">+ Check-in</button>
+            <button class="tbtn" @click="open[p.id] = !open[p.id]" :aria-expanded="!!open[p.id]">{{ open[p.id] ? 'Hide check-ins' : 'Show check-ins' }}<template v-if="!open[p.id] && suggestedCheckins(p)"> ({{ suggestedCheckins(p) }} suggested)</template></button>
+            <button class="tbtn" v-if="p.history && p.history.length" @click="changesOpen[p.id] = !changesOpen[p.id]" :aria-expanded="!!changesOpen[p.id]">{{ changesOpen[p.id] ? 'Hide changes' : 'Changes' }}</button>
+            <button class="tbtn" @click="editing[p.id] = true">Edit</button>
+          </div>
+        </div>
+        <div class="log" v-if="open[p.id]">
+          <div v-for="(c, i) in p.log" :key="i" style="display:flex;flex-direction:column;gap:2px">
+            <div class="log-d">{{ fmtDate(c.d) }}</div>
+            <inplace-editor v-if="isEd(c, 't')" :ed="ed" @save="saveEdit" @cancel="cancelEdit"></inplace-editor>
+            <div v-else-if="sug(c, 't')" class="log-t sline" v-bind="lineAttrs(p, c, 't', 'checkin:' + (c.id || c.d), 'Check-in')">{{ c.t }}<span class="sug" :title="evid(c, 't')">suggested</span></div>
+            <div v-else class="log-t">{{ c.t }}</div>
+            <div class="log-ev" v-if="c.evidence">Evidence: <a v-if="isLink(c.evidence)" :href="c.evidence" target="_blank" rel="noopener">{{ c.evidence }}</a><template v-else>{{ c.evidence }}</template></div>
+          </div>
+          <div class="empty" v-if="!p.log.length">No check-ins yet.</div>
+        </div>
+        <!-- Changes: this project's history, newest first; Claude's suggestions and Craig's edits of them. -->
+        <div class="hist" v-if="changesOpen[p.id] && p.history">
+          <div v-for="h in newestFirst(p.history)" :key="h.n" class="hist-row" style="display:flex;flex-direction:column;gap:2px">
+            <div class="log-d"><span class="who" :class="h.by === 'claude' ? 'w-claude' : 'w-craig'">{{ h.by === 'claude' ? 'Claude' : ownerFirst }}</span>{{ fmtStamp(h.date) }} · {{ fieldLabel(h.field) }}</div>
+            <div class="log-t">{{ h.after }}</div>
+            <div class="hist-was" v-if="h.before">was: {{ h.before }}</div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+  <div class="empty" v-if="loaded && !shown.length">Nothing here under this filter.</div>
+
+  <div class="note">Lines marked <span class="sug" style="cursor:default">suggested</span> were written by Claude and are in effect. Point at the mark to see what it was based on; click the line to put it in your own words. Your wording replaces Claude's, and Claude reads it back and works from it. A goal or project marked <span class="sug" style="cursor:default">Suggested by AI</span> is new: Keep it, or Delete it and the AI won't propose it again.</div>
+  <div class="note">Freshness: blue = checked in within {{ freshDays }} days, orange = up to {{ staleDays }} days, dark orange = older. Paused projects aren't counted as stale.</div>
+</div>
+
+  <!-- Connect email (Dec 14, 2026): the person's own AI reads their email
+       with the primer from assets/prompts/email-objectives.md and answers in
+       a fixed format; they paste the answer here and choose what to add.
+       Storyhold itself never reads email. -->
+  <div class="em-back" v-if="em.open" @click.self="closeEmail">
+    <div class="em-modal" role="dialog" aria-modal="true" aria-labelledby="em-title">
+      <div class="em-hero" v-if="em.view === 'full'">
+        <div class="em-top">
+          <h2 class="em-title" id="em-title">Connect email <span class="em-tag">- Your AI reads it. Storyhold never does.</span></h2>
+          <button type="button" class="em-x" @click="closeEmail" aria-label="Close">×</button>
+        </div>
+        <div class="em-step">1 · Copy this primer into your AI</div>
+        <div class="em-primer" v-if="em.primerErr">{{ em.primerErr }}</div>
+        <div class="em-primer" v-else v-html="emailPrimerHtml"></div>
+        <div class="em-row">
+          <button type="button" class="em-copy" @click="copyPrimer" :disabled="!em.primerRaw">{{ em.copied ? '✓ Copied' : 'Copy primer' }}</button>
+          <label class="em-days">Look back
+            <select v-model.number="em.days"><option :value="7">7 days</option><option :value="30">30 days</option><option :value="90">90 days</option></select>
+          </label>
+          <span class="em-hint">Paste it into Claude, ChatGPT, Gemini or any AI that can read your email.</span>
+        </div>
+      </div>
+      <div class="em-card">
+        <div class="em-top" v-if="em.view === 'paste'">
+          <h2 class="em-title dark" id="em-title">Paste AI answer</h2>
+          <button type="button" class="em-x dark" @click="closeEmail" aria-label="Close">×</button>
+        </div>
+        <div class="em-step dark">{{ em.view === 'full' ? '2 · ' : '' }}Paste your AI's whole reply</div>
+        <textarea class="em-paste" :class="{ big: em.view === 'paste' }" v-model="em.answer" @input="em.err = ''" placeholder="=== STORYHOLD EMAIL ANSWER v1 ===&#10;checked: …&#10;=== END ===" aria-label="Your AI's answer"></textarea>
+        <div class="em-row light"><button type="button" class="em-import" @click="readAnswer" :disabled="!em.answer.trim()">Import</button>
+          <span class="em-err" v-if="em.err">{{ em.err }}</span></div>
+        <template v-if="em.parsed">
+          <div class="em-ok">✓ Answer read{{ em.parsed.checked ? ': ' + em.parsed.checked : '' }}</div>
+          <template v-if="emMatched.length">
+            <div class="em-step dark" style="margin-top:12px">{{ em.view === 'full' ? '3 · ' : '' }}Will be added: untick what you don't want</div>
+            <label class="em-sug" v-for="(it, i) in emMatched" :key="'m' + i">
+              <input type="checkbox" v-model="it.on">
+              <span class="em-kind" :class="it.kind">{{ EM_KIND[it.kind] }}</span>
+              <span><span v-if="it.kind !== 'project'" class="em-proj">{{ it.pid === '*' ? 'General' : projectName(it.pid) }}: </span>{{ it.text }}
+                <span class="em-why" v-if="it.why">{{ it.why }}</span></span>
+            </label>
+          </template>
+          <template v-if="emUnmatched.length">
+            <div class="em-step dark warn" style="margin-top:12px">Couldn't match</div>
+            <div class="em-sug off" v-for="(it, i) in emUnmatched" :key="'u' + i">
+              <span class="em-kind" :class="it.kind">{{ EM_KIND[it.kind] }}</span>
+              <span style="flex:1"><span class="em-proj">“{{ it.asked || 'no project given' }}”: </span>{{ it.text }}
+                <span class="em-why" v-if="it.why">{{ it.why }}</span></span>
+              <select class="em-pick" v-model="it.pid" :aria-label="'Project for: ' + it.text">
+                <option value="">Skip it</option>
+                <option v-for="p in data.projects" :key="p.id" :value="p.id">{{ p.name }}</option>
+              </select>
+            </div>
+          </template>
+          <template v-if="em.skipped.length">
+            <div class="em-step dark" style="margin-top:12px">Skipped</div>
+            <div class="em-sug off" v-for="(it, i) in em.skipped" :key="'s' + i">
+              <span class="em-kind" :class="it.kind">{{ EM_KIND[it.kind] }}</span>
+              <span>{{ it.text }}<span class="em-why">{{ it.reason }}</span></span>
+            </div>
+          </template>
+          <div class="em-foot">
+            <span class="em-status"><span class="link-dot" :class="linkIsConnected('email') ? 'yes' : 'no'"></span> {{ linkTitle('email') }}</span>
+            <button type="button" class="em-add" @click="addFromEmail" :disabled="em.busy">{{ emTicked ? 'Add to my Objectives (' + emTicked + ')' : 'Mark as checked' }}</button>
+          </div>
+        </template>
+        <div class="em-done" v-if="em.added">{{ em.added }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, reactive, ref, computed, onMounted, toRaw } = Vue;
+createApp({
+  setup(){
+    const STATUS = { ontrack:'On track', done:'Done', atrisk:'At risk', stalled:'Stalled', partial:'Answered, partial', idea:'Idea', paused:'Paused' };
+    // Colors for new projects, from the Features page's greens, golds and rust.
+    const PALETTE = ['#2C5A43','#B08D45','#A2321F','#1F3D2F','#7A5E22','#5B7F6A','#8A6D3B','#6E3B2E','#3F6E5A'];
+    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const FILE = 'objectives.json';
+    // Whose edits these are: the Storyhold's owner (a blank, customer or web
+    // copy sets window.__STORYHOLD_OWNER__ on first run); Craig in his own.
+    const ownerFirst = String((window.__STORYHOLD_BLANK__ && window.__STORYHOLD_OWNER__ && window.__STORYHOLD_OWNER__.name) || 'Craig').split(' ')[0] || 'You';
+
+    const d0 = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const today = d0.getFullYear() + '-' + pad(d0.getMonth() + 1) + '-' + pad(d0.getDate());
+
+    const data = reactive({ note:'', settings:{ freshDays:7, staleDays:21, connect:{ messages:false, email:false } }, projects:[], history:null, general_notices:null, email_imports:null, extra:{} });
+    // Connect messages / email. The switch records the wish (settings.connect
+    // in objectives.json); "Connected" is shown only when a connection really
+    // exists. None has been built yet, so for now it always says Not connected.
+    const links = [ { id:'messages', label:'Connect messages' }, { id:'email', label:'Connect email' } ];
+    // Email is connected once an answer from the person's AI has really been
+    // read here (settings.connect.emailChecked, the date); messages never yet.
+    function linkIsConnected(id){
+      const c = data.settings.connect || {};
+      return id === 'email' && !!c.email && !!c.emailChecked;
+    }
+    function linkTitle(id){
+      if(!linkIsConnected(id)) return 'Not connected';
+      return 'Connected · last checked ' + fmtDate(data.settings.connect.emailChecked);
+    }
+    function setLink(id, on){
+      data.settings.connect = Object.assign({ messages:false, email:false }, data.settings.connect, { [id]: on });
+      save();
+      if(id === 'email' && on) openEmail();
+    }
+
+    // ---- Connect email: primer out, answer in (Dec 14, 2026) ----
+    // "Ask your AI" copies the primer (assets/prompts/email-objectives.md)
+    // filled in with this board; "Paste AI answer" reads the AI's reply
+    // (=== STORYHOLD EMAIL ANSWER v1 === … === END ===), shows a preview
+    // with a tick per line, backs up objectives.json to ai-context/backups/
+    // and adds only the ticked lines. Formats: a new project or goal is a
+    // proposal (proposed_new, prov.by 'claude', as mcp/storyhold_mcp.py
+    // writes them); a check-in carries prov.t; a NOTICE goes to the
+    // project's notices list or the file's general_notices; the checked:
+    // line goes only to the import log (email_imports).
+    const EM_KIND = { project:'New project', goal:'New goal', checkin:'Check-in', notice:'Observation' };
+    const em = reactive({ open:false, view:'full', days:30, primerRaw:'', primerErr:'', copied:false, askCopied:false,
+      answer:'', parsed:null, err:'', items:[], skipped:[], added:'', busy:false });
+    function isoDay(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    async function loadPrimer(){
+      if(em.primerRaw) return true;
+      try{
+        const res = await fetch('../assets/prompts/email-objectives.md', { cache:'no-store' });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        em.primerRaw = await res.text(); em.primerErr = '';
+        return true;
+      }catch(e){ em.primerErr = 'The primer could not be loaded (' + e.message + '). Check your connection and try again.'; return false; }
+    }
+    function resetAnswer(){ Object.assign(em, { answer:'', parsed:null, err:'', items:[], skipped:[], added:'' }); }
+    async function openEmail(){ Object.assign(em, { open:true, view:'full', copied:false, added:'' }); await loadPrimer(); }
+    function openPaste(){ resetAnswer(); Object.assign(em, { open:true, view:'paste' }); }
+    function closeEmail(){ em.open = false; }
+    window.addEventListener('keydown', e => { if(e.key === 'Escape' && em.open) closeEmail(); });
+    function projectsForPrimer(){
+      const rows = data.projects.filter(p => !p.proposed_new).map(p => {
+        const open = p.goals.filter(g => g.s !== 'done' && !g.proposed_new).map(g => g.t).slice(0, 4);
+        return '- **' + p.name + '**' + (p.paused ? ' (paused)' : '')
+          + (p.aim ? ': ' + p.aim.slice(0, 160) + (p.aim.length > 160 ? '…' : '') : '')
+          + (p.next ? ' Next: ' + p.next + '.' : '')
+          + (open.length ? ' Open goals: ' + open.join('; ') + '.' : '');
+      });
+      return rows.length ? rows.join('\n') : '- (No projects yet. Suggest new ones.)';
+    }
+    function fillPrimer(days){
+      if(!em.primerRaw) return '';
+      const to = new Date(), from = new Date(Date.now() - days * 86400000);
+      const fill = { NAME: ownerFirst, DAYS: String(days), FROM: isoDay(from), TO: isoDay(to), OBJECTIVES: projectsForPrimer() };
+      return em.primerRaw.replace(/<!--[\s\S]*?-->\s*/g, '').replace(/\{\{(\w+)\}\}/g, (m, k) => k in fill ? fill[k] : m).trim() + '\n';
+    }
+    const emailPrimer = computed(()=> fillPrimer(em.days));
+    // A small Markdown reader for the preview: headings, lists, bold, code.
+    function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function inlineMd(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>'); }
+    const emailPrimerHtml = computed(()=> {
+      const out = []; let para = [], list = false, code = null;
+      const flush = () => { if(para.length){ out.push('<p>' + inlineMd(para.join(' ')) + '</p>'); para = []; } };
+      const endList = () => { if(list){ out.push('</ul>'); list = false; } };
+      for(const line of emailPrimer.value.split('\n')){
+        if(code !== null){ if(/^```/.test(line)){ out.push('<pre>' + esc(code.join('\n')) + '</pre>'); code = null; } else code.push(line); continue; }
+        if(/^```/.test(line)){ flush(); endList(); code = []; continue; }
+        const h = /^(#{1,3})\s+(.*)$/.exec(line);
+        if(h){ flush(); endList(); out.push('<h' + h[1].length + '>' + inlineMd(h[2]) + '</h' + h[1].length + '>'); continue; }
+        const li = /^\s*-\s+(.*)$/.exec(line);
+        if(li){ flush(); if(!list){ out.push('<ul>'); list = true; } out.push('<li>' + inlineMd(li[1]) + '</li>'); continue; }
+        if(/^\s+\S/.test(line) && list){ out[out.length - 1] = out[out.length - 1].replace(/<\/li>$/, ' ' + inlineMd(line.trim()) + '</li>'); continue; }
+        if(!line.trim()){ flush(); endList(); continue; }
+        endList(); para.push(line.trim());
+      }
+      flush(); endList();
+      return out.join('');
+    });
+    async function copyText(text){ await navigator.clipboard.writeText(text); }
+    async function copyPrimer(){
+      try{ await copyText(emailPrimer.value); em.copied = true; setTimeout(()=> em.copied = false, 2500); }
+      catch(e){ em.primerErr = 'Copying was blocked by the browser. Select the primer text and copy it by hand.'; }
+    }
+    // "Ask your AI": the primer for the last 30 days, straight to the clipboard.
+    async function askYourAi(){
+      if(!(await loadPrimer())){ alert(em.primerErr); return; }
+      try{ await copyText(fillPrimer(30)); em.askCopied = true; setTimeout(()=> em.askCopied = false, 3000); }
+      catch(e){ await openEmail(); }
+    }
+
+    // ---- reading the answer ----
+    const noAddresses = t => String(t || '').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[address removed]').trim();
+    const norm = t => String(t || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    // A project named in the answer: the same name (any case), else the one
+    // project whose name contains it or is contained in it.
+    function findProject(name){
+      const n = norm(name);
+      if(!n) return null;
+      const exact = data.projects.find(p => norm(p.name) === n);
+      if(exact) return exact;
+      if(n.length < 3) return null;
+      const near = data.projects.filter(p => { const pn = norm(p.name); return pn.includes(n) || (pn.length >= 3 && n.includes(pn)); });
+      return near.length === 1 ? near[0] : null;
+    }
+    // What the person deleted before: the AI must not bring it back.
+    function rejected(kind, text, p){
+      const t = norm(text);
+      const list = kind === 'project' ? (data.history || []) : ((p && p.history) || []);
+      return list.some(h => h.field === kind + ':deleted' && norm(h.before) === t);
+    }
+    function duplicateOf(it, p){
+      const t = norm(it.text);
+      if(it.kind === 'project') return data.projects.some(x => norm(x.name) === t) ? 'You already have a project with this name.' : '';
+      if(!p) return '';
+      if(it.kind === 'goal') return p.goals.some(g => norm(g.t) === t) ? 'This goal is already on the project.' : '';
+      if(it.kind === 'checkin') return p.log.some(c => norm(c.t) === t) ? 'This check-in is already on the project.' : '';
+      if(it.kind === 'notice') return (p.notices || []).some(n => norm(n.t) === t) ? 'This observation is already on the project.' : '';
+      return '';
+    }
+    function readAnswer(){
+      Object.assign(em, { parsed:null, err:'', items:[], skipped:[], added:'' });
+      // Tolerant: smart quotes, code fences, bullets and bold marks are ignored.
+      const text = em.answer.replace(/\r/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/ /g, ' ');
+      const start = text.search(/=+\s*STORYHOLD EMAIL ANSWER v1\s*=+/i);
+      const rest = start < 0 ? '' : text.slice(start).replace(/^.*\n?/, '');
+      const end = rest.search(/=+\s*END\s*=+/i);
+      if(start < 0 || end < 0){ em.err = 'No Storyhold answer found. Paste the whole reply from your AI.'; return; }
+      let checked = '';
+      const items = [], skipped = [];
+      for(let line of rest.slice(0, end).split('\n')){
+        line = line.replace(/^\s*(?:```\w*|[-*•·–—>]|\d+[.)])\s*/, '').replace(/\*\*/g, '').replace(/`/g, '').trim();
+        if(!line) continue;
+        const m = /^(checked|new project|new goal|check-?in|notice)\s*:\s*(.*)$/i.exec(line);
+        if(!m) continue;
+        const kind = m[1].toLowerCase().replace(/[\s-]/g, '');
+        if(kind === 'checked'){ checked = noAddresses(m[2]); continue; }
+        const parts = m[2].split(/\s*\|\s*/);
+        const whyAt = parts.findIndex(x => /^why\s*:/i.test(x));
+        const why = whyAt >= 0 ? noAddresses(parts.splice(whyAt, 1)[0].replace(/^why\s*:\s*/i, '')) : '';
+        const it = { kind: { newproject:'project', newgoal:'goal', checkin:'checkin', notice:'notice' }[kind], asked:'', text:'', why, on:true, pid:'' };
+        if(it.kind === 'project') it.text = noAddresses(parts.join(' '));
+        else{ it.asked = noAddresses(parts[0]); it.text = noAddresses(parts.slice(1).join(' ')); }
+        if(!it.text) continue;
+        let p = null;
+        if(it.kind === 'notice' && /^general$/i.test(it.asked)) it.pid = '*';
+        else if(it.kind !== 'project'){ p = findProject(it.asked); it.pid = p ? p.id : ''; }
+        const why2 = (it.kind === 'project' || it.kind === 'goal') && rejected(it.kind, it.text, p) ? 'You deleted this suggestion before.' : duplicateOf(it, p);
+        if(why2){ skipped.push(Object.assign(it, { reason: why2 })); continue; }
+        items.push(it);
+      }
+      em.parsed = { checked };
+      em.items = items;
+      em.skipped = skipped;
+    }
+    const projectName = pid => (data.projects.find(p => p.id === pid) || {}).name || '';
+    // Lines whose project wasn't found: the person picks one, or skips them.
+    const emMatched = computed(()=> em.items.filter(it => it.kind === 'project' || it.pid));
+    const emUnmatched = computed(()=> em.items.filter(it => it.kind !== 'project' && !it.pid));
+    const emTicked = computed(()=> emMatched.value.filter(it => it.on).length);
+    async function addFromEmail(){
+      if(!em.parsed || em.busy) return;
+      em.busy = true;
+      try{
+        if(!connected.value){
+          try{ await S.ensureWritable(); syncMode(); }catch(e){ if(e.name !== 'AbortError') console.error(e); }
+          if(!connected.value){ em.added = 'Not saved: connect your Storyhold folder (or keep it in this browser) first, then click the button again.'; return; }
+        }
+        if(await changedOutside()){ em.added = 'Your Objectives changed elsewhere meanwhile, so they were reloaded. Click Import again.'; return; }
+        // A backup of the file as it is, before anything is added.
+        const before = await S.read(PATH);
+        if(before != null){
+          const t = new Date();
+          const name = 'ai-context/backups/objectives-' + isoDay(t) + '-' + pad(t.getHours()) + pad(t.getMinutes()) + pad(t.getSeconds()) + '.json';
+          try{ await S.write(name, before); }
+          catch(e){ em.added = 'Not saved: the backup could not be made (' + describeError(e) + '). Nothing was changed.'; return; }
+        }
+        const picked = emMatched.value.filter(it => it.on);
+        const now = stamp();
+        const by = (text, it) => ({ by:'claude', via:'email', suggested_text: text, suggested_at: now, evidence: it.why || 'From email' });
+        const rid = () => Math.random().toString(16).slice(2, 10);
+        for(const it of picked){
+          const p = data.projects.find(x => x.id === it.pid);
+          if(it.kind === 'project'){
+            const used = new Set(data.projects.map(x => x.color));
+            data.projects.push({ id:'p' + rid(), name: it.text,
+              color: PALETTE.find(c => !used.has(c)) || PALETTE[data.projects.length % PALETTE.length],
+              paused:false, share:0, aim:'', goals:[], next:'', log:[], proposed_new:true, prov:{ name: by(it.text, it) },
+              history:[{ date: now, field:'project:new', by:'claude', via:'email', before:'', after: it.text, evidence: it.why, proposed_new:true }] });
+          }else if(it.kind === 'goal' && p){
+            p.goals.push({ t: it.text, s:'idea', proposed_new:true, prov:{ t: by(it.text, it) } });
+            if(!Array.isArray(p.history)) p.history = [];
+            p.history.push({ date: now, field:'goal:new', by:'claude', via:'email', before:'', after: it.text, evidence: it.why, proposed_new:true });
+          }else if(it.kind === 'checkin' && p){
+            p.log.unshift({ d: today, t: it.text, id:'c' + rid(), evidence: it.why, prov:{ t: by(it.text, it) } });
+          }else if(it.kind === 'notice'){
+            const n = { id:'n' + rid(), d: today, t: it.text, why: it.why, by:'claude', via:'email' };
+            if(it.pid === '*'){ if(!Array.isArray(data.general_notices)) data.general_notices = []; data.general_notices.unshift(n); }
+            else if(p){ if(!Array.isArray(p.notices)) p.notices = []; p.notices.unshift(n); }
+          }
+        }
+        if(!Array.isArray(data.email_imports)) data.email_imports = [];
+        data.email_imports.push({ date: now, checked: em.parsed.checked, added: picked.length });
+        data.settings.connect = Object.assign({ messages:false }, data.settings.connect, { email:true, emailChecked: today });
+        dirty.value = true;
+        await writeNow();
+        if(dirty.value || saveError.value){ em.added = 'Not saved: ' + (saveError.value || 'try again.'); return; }
+        await loadFromStore();
+        em.added = 'Added ' + picked.length + (picked.length === 1 ? ' suggestion' : ' suggestions') + '. Keep or delete each one on your Objectives page.';
+        Object.assign(em, { items:[], skipped:[], answer:'', parsed:null });
+      }finally{ em.busy = false; }
+    }
+    // Observations are the AI's opinions: the person deletes the ones that don't fit.
+    function dropNotice(list, i){ list.splice(i, 1); save(); }
+    const loaded = ref(false), loadError = ref('');
+    const filter = ref('all');
+    const open = reactive({}), editing = reactive({}), checkingIn = reactive({});
+    const checkinText = reactive({}), newGoal = reactive({});
+    const changesOpen = reactive({});
+
+    // ---- dates and freshness ----
+    function toDate(s){
+      const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(s || ''));
+      return m ? new Date(+m[1], +m[2] - 1, m[3] ? +m[3] : 1) : null;
+    }
+    function fmtDate(s){
+      const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(s || ''));
+      if(!m) return s || '';
+      if(!m[3]) return MONTHS[+m[2] - 1] + ' ' + m[1];
+      return MONTHS[+m[2] - 1] + ' ' + (+m[3]) + (+m[1] !== d0.getFullYear() ? ', ' + m[1] : '');
+    }
+    function daysSince(p){
+      const last = p.log && p.log[0] ? toDate(p.log[0].d) : null;
+      if(!last) return null;
+      return Math.max(0, Math.round((toDate(today) - last) / 86400000));
+    }
+    const freshDays = computed(()=> data.settings.freshDays ?? 7);
+    const staleDays = computed(()=> data.settings.staleDays ?? 21);
+    function fresh(p){
+      if(p.paused) return 'paused';
+      const d = daysSince(p);
+      if(d === null) return 'stale';
+      return d <= freshDays.value ? 'fresh' : d <= staleDays.value ? 'aging' : 'stale';
+    }
+    const freshCls = p => fresh(p) === 'paused' ? 's-paused' : 'f-' + fresh(p);
+    function freshLabel(p){
+      if(p.paused) return 'Paused';
+      const d = daysSince(p);
+      return d === null ? 'No check-in' : d === 0 ? 'Today' : d === 1 ? '1 day' : d + ' days';
+    }
+    function lastLabel(p){
+      const d = daysSince(p);
+      if(d === null) return 'never';
+      if(p.paused) return fmtDate(p.log[0].d);
+      return d === 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago';
+    }
+    const atRisk = p => p.goals.some(g => g.s === 'atrisk' || g.s === 'stalled');
+
+    // ---- totals ----
+    const active = computed(()=> data.projects.filter(p => !p.paused));
+    const allocated = computed(()=> active.value.reduce((n, p) => n + (p.share || 0), 0));
+    const remaining = computed(()=> Math.max(0, 100 - allocated.value));
+    const activeCount = computed(()=> active.value.length);
+    const goalCount = computed(()=> active.value.reduce((n, p) => n + p.goals.filter(g => g.s !== 'done').length, 0));
+    const staleCount = computed(()=> active.value.filter(p => { const d = daysSince(p); return d === null || d > freshDays.value; }).length);
+    const segments = computed(()=> {
+      const segs = active.value.filter(p => (p.share || 0) > 0).map(p => ({
+        key: p.id, w: p.share + '%', c: p.color, title: p.name + ' ' + p.share + '%',
+        label: p.share >= 10 ? p.name.split(' ')[0] + ' ' + p.share + '%' : '', name: p.name, share: p.share
+      }));
+      if(remaining.value > 0) segs.push({ key:'_free', w: remaining.value + '%', c:'transparent', label:'', title: remaining.value + '% free' });
+      return segs;
+    });
+    const filters = [
+      { id:'all', label:'Active' }, { id:'attention', label:'Needs attention' },
+      { id:'paused', label:'Paused' }, { id:'every', label:'Everything' }
+    ];
+    const shown = computed(()=> data.projects.filter(p => {
+      const fr = fresh(p);
+      if(filter.value === 'all') return fr !== 'paused';
+      if(filter.value === 'attention') return fr === 'aging' || fr === 'stale' || (atRisk(p) && fr !== 'paused');
+      if(filter.value === 'paused') return fr === 'paused';
+      return true;
+    }));
+
+    // ---- changes (each one saves) ----
+    function more(p){ if(!p.paused && remaining.value >= 5){ p.share = (p.share || 0) + 5; save(); } }
+    function less(p){ if((p.share || 0) >= 5){ p.share -= 5; save(); } }
+    function addCheckin(p){
+      const t = (checkinText[p.id] || '').trim();
+      if(!t) return;
+      p.log.unshift({ d: today, t });
+      checkinText[p.id] = ''; checkingIn[p.id] = false; open[p.id] = true;
+      save();
+    }
+    function addGoal(p){
+      const t = (newGoal[p.id] || '').trim();
+      if(!t) return;
+      p.goals.push({ t, s: p.paused ? 'paused' : 'idea' });
+      newGoal[p.id] = '';
+      save();
+    }
+    function removeGoal(p, i){
+      if(!confirm('Remove the goal “' + p.goals[i].t + '”?')) return;
+      p.goals.splice(i, 1); save();
+    }
+    function togglePause(p){
+      const before = lineText(p, 'status');
+      p.paused = !p.paused;
+      if(p.paused) p.share = 0;
+      craigEdit(p, p, 'status', 'status', before, lineText(p, 'status'));
+      save();
+    }
+    function setGoalStatus(p, g, i, s){
+      const before = lineText(g, 's');
+      g.s = s;
+      craigEdit(p, g, 's', 'goal_status:' + (i + 1), before, lineText(g, 's'));
+      save();
+    }
+
+    // ---- Claude suggests, Craig edits ----
+    // A line Claude wrote (through the Storyhold MCP server's
+    // suggest_objective_update) carries prov[key] = { by:'claude',
+    // suggested_text, suggested_at, evidence }; the keys are
+    // project.prov.status (the paused flag) and .next, goal.prov.t and .s,
+    // check-in.prov.t. A line without prov is Craig's. When Craig changes a
+    // line Claude wrote, here or in Edit, it becomes his: by 'craig',
+    // edited_at, suggested_text kept, and an entry is added to the project's
+    // history (append-only; nothing here rewrites or removes one). Keep in
+    // step with mcp/storyhold_mcp.py.
+    const stamp = () => new Date().toISOString().slice(0, 19) + 'Z';
+    const prov = (obj, key) => (obj && obj.prov && obj.prov[key]) || null;
+    const sug = (obj, key) => { const v = prov(obj, key); return !!(v && v.by === 'claude'); };
+    function evid(obj, key){
+      const v = prov(obj, key);
+      return v ? 'Suggested by Claude' + (v.evidence ? ': ' + v.evidence : '') : '';
+    }
+    function lineText(obj, key){
+      if(key === 'status') return obj.paused ? 'Paused' : 'Active';
+      if(key === 's') return STATUS[obj.s] || 'Idea';
+      return obj[key] || '';
+    }
+    function setLine(obj, key, v){
+      if(key === 'status'){ obj.paused = v === 'Paused'; if(obj.paused) obj.share = 0; }
+      else if(key === 's') obj.s = Object.keys(STATUS).find(k => STATUS[k] === v) || obj.s;
+      else obj[key] = v;
+    }
+    // Craig changed a line from before to after: if Claude ever wrote it,
+    // it is now his, and the change goes in the history.
+    function craigEdit(p, obj, key, field, before, after){
+      const v = prov(obj, key);
+      if(!v || before === after) return;
+      const now = stamp();
+      obj.prov[key] = Object.assign({}, v, { by:'craig', edited_at: now });
+      if(!Array.isArray(p.history)) p.history = [];
+      p.history.push({ date: now, field, by:'craig', before, after });
+    }
+    // Edit mode's fields save as you type; the text before is held on focus.
+    const held = new Map();
+    function hold(obj, key){ held.set(toRaw(obj), lineText(obj, key)); }
+    function editedHere(p, obj, key, field){
+      const raw = toRaw(obj);
+      if(held.has(raw)){ craigEdit(p, obj, key, field, held.get(raw), lineText(obj, key)); held.set(raw, lineText(obj, key)); }
+      save();
+    }
+    const suggestedCheckins = p => p.log.filter(c => sug(c, 't')).length;
+
+    // One line at a time is edited in place.
+    const ed = reactive({ p:null, obj:null, key:'', field:'', label:'', suggested:'', options:null, value:'', msg:'', busy:false });
+    const isEd = (obj, key) => !!ed.obj && toRaw(ed.obj) === toRaw(obj) && ed.key === key;
+    function startEdit(p, obj, key, field, label){
+      Object.assign(ed, { p, obj, key, field, label, suggested: (prov(obj, key) || {}).suggested_text || '',
+        options: key === 'status' ? ['Active', 'Paused'] : key === 's' ? Object.values(STATUS) : null,
+        value: lineText(obj, key), msg:'', busy:false });
+    }
+    function cancelEdit(){ Object.assign(ed, { p:null, obj:null, key:'', msg:'', busy:false }); }
+    // What a line Claude suggested gets: a click (or Enter) edits it in place.
+    function lineAttrs(p, obj, key, field, label){
+      const go = ()=> startEdit(p, obj, key, field, label);
+      return { role:'button', tabindex:0, title: evid(obj, key).replace(/\.$/, '') + '. Click to edit.', onClick: go,
+        onKeydown: e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } } };
+    }
+    async function saveEdit(){
+      if(ed.busy) return;
+      const value = ed.options ? ed.value : String(ed.value || '').replace(/\s+/g, ' ').trim();
+      if(!value){ ed.msg = 'Write something, or Cancel.'; return; }
+      const before = lineText(ed.obj, ed.key);
+      if(value === before){ cancelEdit(); return; }   // unchanged: Claude's line stands
+      ed.busy = true; ed.msg = '';
+      try{
+        // No writes without somewhere to keep the file: from this click,
+        // open the folder (or this browser's store), as Connect does.
+        if(!connected.value){
+          try{ await S.ensureWritable(); syncMode(); }
+          catch(e){ if(e.name !== 'AbortError'){ console.error(e); } }
+          if(!connected.value){ ed.msg = 'Not saved. Connect your Storyhold folder (or keep it in this browser) first.'; return; }
+        }
+        // Claude may have changed the file since this page read it.
+        if(await changedOutside()){ cancelEdit(); return; }
+        const { p, obj, key, field } = ed;
+        setLine(obj, key, value);
+        craigEdit(p, obj, key, field, before, value);
+        cancelEdit();
+        dirty.value = true;
+        await writeNow();
+      }finally{ ed.busy = false; }
+    }
+    // ---- New goals and projects Claude proposed (suggest_new_objective) ----
+    // They carry proposed_new: true until Craig keeps them (the flag is
+    // cleared) or deletes them. A deletion is recorded so Claude does not
+    // propose it again: a goal's in its project's history ("goal:deleted"),
+    // a project's in the file's own history ("project:deleted"), each with
+    // proposed_new: true and Claude's evidence. Keep in step with
+    // mcp/storyhold_mcp.py.
+    function proposalEvidence(obj, key){
+      const v = prov(obj, key);
+      return v && v.evidence ? 'Why: ' + v.evidence : '';
+    }
+    const isLink = s => /^https?:\/\/\S+$/i.test(String(s || '').trim());
+    // Like Save on a line: somewhere to keep the file first, and never over
+    // a change made outside this page meanwhile.
+    async function proposalAct(fn){
+      if(!connected.value){
+        try{ await S.ensureWritable(); syncMode(); }
+        catch(e){ if(e.name !== 'AbortError'){ console.error(e); } }
+        if(!connected.value){ saveError.value = 'Not saved. Connect your Storyhold folder (or keep it in this browser) first.'; return; }
+      }
+      if(await changedOutside()) return;
+      fn();
+      dirty.value = true;
+      await writeNow();
+    }
+    function keepProposal(p, g){
+      return proposalAct(()=> {
+        const obj = g || p;
+        delete obj.proposed_new;
+        if(!Array.isArray(p.history)) p.history = [];
+        p.history.push({ date: stamp(), field: g ? 'goal:kept' : 'project:kept', by:'craig', before:'', after: g ? g.t : p.name });
+      });
+    }
+    function deleteProposal(p, g){
+      return proposalAct(()=> {
+        const v = prov(g || p, g ? 't' : 'name') || {};
+        const entry = { date: stamp(), field: g ? 'goal:deleted' : 'project:deleted', by:'craig', before: g ? g.t : p.name, after:'', proposed_new: true };
+        if(v.evidence) entry.evidence = v.evidence;
+        if(g){
+          const i = p.goals.indexOf(g);
+          if(i >= 0) p.goals.splice(i, 1);
+          if(!Array.isArray(p.history)) p.history = [];
+          p.history.push(entry);
+        }else{
+          const i = data.projects.indexOf(p);
+          if(i >= 0) data.projects.splice(i, 1);
+          if(!Array.isArray(data.history)) data.history = [];
+          data.history.push(entry);
+        }
+      });
+    }
+    function newestFirst(history){
+      return history.map((h, n) => Object.assign({ n }, h))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.n - a.n);
+    }
+    function fmtStamp(s){
+      const t = new Date(s);
+      if(isNaN(t)) return s || '';
+      const day = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+      return fmtDate(day) + ', ' + t.getHours() + ':' + pad(t.getMinutes());
+    }
+    function fieldLabel(f){
+      const pm = /^(goal|project):(new|kept|deleted)$/.exec(f || '');
+      if(pm) return (pm[1] === 'goal' ? 'New goal' : 'New project') + ' ' + { new:'proposed', kept:'kept', deleted:'deleted' }[pm[2]];
+      const m = /^(status|next_step|goal|goal_status|checkin)(?::(.*))?$/.exec(f || '');
+      if(!m) return f || '';
+      return { status:'Project status', next_step:'Next step', goal:'Goal ' + m[2], goal_status:'Goal ' + m[2] + ' status', checkin:'Check-in' }[m[1]];
+    }
+    function deleteProject(p){
+      if(!confirm('Delete the project “' + p.name + '” with its goals and check-ins? This can’t be undone from this page.')) return;
+      const i = data.projects.indexOf(p);
+      if(i >= 0) data.projects.splice(i, 1);
+      save();
+    }
+    function doneEditing(p){
+      p.name = (p.name || '').trim() || 'Untitled project';
+      p.goals = p.goals.filter(g => (g.t || '').trim());
+      editing[p.id] = false;
+      save();
+    }
+    function addProject(){
+      const used = new Set(data.projects.map(p => p.color));
+      const id = 'p' + Date.now().toString(36);
+      data.projects.unshift({
+        id, name:'New project', color: PALETTE.find(c => !used.has(c)) || PALETTE[data.projects.length % PALETTE.length],
+        paused:false, share:0, aim:'', goals:[], next:'', log:[]
+      });
+      filter.value = 'all';
+      editing[id] = true;
+      save();
+    }
+
+    // ---- where the file is kept: assets/store.js (the Storyhold folder, or this browser) ----
+    const S = window.StoryholdStore;
+    const mode = ref('none'), pendingHandle = ref(false), folderName = ref('');
+    const connected = computed(()=> mode.value !== 'none');
+    const dirty = ref(false), saving = ref(false), saveError = ref(''), savedAt = ref('');
+    const describeError = e => (e && e.name ? e.name : 'Error') + ': ' + (e && e.message ? e.message : String(e));
+    const PATH = 'ai-context/' + FILE;
+    function syncMode(){ mode.value = S.mode; pendingHandle.value = S.pending; folderName.value = S.name; }
+    async function connectFolder(){
+      try{
+        await S.ensureWritable();
+        syncMode(); saveError.value = '';
+        if(dirty.value) await writeNow(); else await loadFromStore();
+      }catch(e){
+        if(e.name !== 'AbortError'){ console.error(e); saveError.value = describeError(e); }
+      }
+    }
+    async function loadFromStore(){
+      try{
+        const text = await S.read(PATH);
+        if(text != null){ apply(JSON.parse(text)); lastText = text; example.value = false; }
+        else if(mode.value === 'browser' && !loaded.value){
+          // Nothing kept in this browser yet: on the published site, start
+          // from Craig's board (the published example); otherwise empty.
+          if(!(await load(true))) apply({});
+        }
+      }catch(e){ console.error(e); loadError.value = 'Could not read ' + PATH + ': ' + describeError(e); }
+    }
+    // The file's text as this page last read or wrote it. If the file holds
+    // something else when the page is about to write (Claude suggested a
+    // change meanwhile), the page reloads it instead of writing over it.
+    let lastText = null;
+    async function changedOutside(){
+      if(!connected.value) return false;
+      let cur = null;
+      try{ cur = await S.read(PATH); }catch(e){ return false; }
+      if(cur == null || lastText == null || cur === lastText) return false;
+      try{ apply(JSON.parse(cur)); }catch(e){ return false; }
+      lastText = cur; dirty.value = false;
+      saveError.value = PATH + ' changed outside this page (Claude may have suggested something), so it was reloaded. Your last change was not saved: make it again.';
+      return true;
+    }
+    let timer = null;
+    function save(){
+      dirty.value = true;
+      if(!connected.value) return;
+      clearTimeout(timer);
+      timer = setTimeout(writeNow, 400);
+    }
+    async function writeNow(){
+      if(!connected.value) return;
+      saving.value = true;
+      try{
+        if(await changedOutside()) return;
+        // The file's own history (deleted project proposals) is kept when there is one.
+        const text = JSON.stringify(Object.assign({}, data.extra, { note: data.note, settings: data.settings, projects: data.projects },
+          Array.isArray(data.history) ? { history: data.history } : {},
+          Array.isArray(data.general_notices) ? { general_notices: data.general_notices } : {},
+          Array.isArray(data.email_imports) ? { email_imports: data.email_imports } : {}), null, 2) + '\n';
+        await S.write(PATH, text);
+        lastText = text;
+        dirty.value = false; saveError.value = '';
+        const t = new Date(); savedAt.value = t.getHours() + ':' + pad(t.getMinutes());
+      }catch(e){
+        console.error(e); saveError.value = 'Not saved. ' + describeError(e);
+      }finally{ saving.value = false; }
+    }
+
+    // ---- load ----
+    function apply(json){
+      data.note = json.note || '';
+      data.settings = Object.assign({ freshDays:7, staleDays:21 }, json.settings || {});
+      data.settings.connect = Object.assign({ messages:false, email:false }, data.settings.connect || {});
+      // Fields this page doesn't know are kept as they are and written back.
+      const KNOWN = ['note', 'settings', 'projects', 'history', 'general_notices', 'email_imports'];
+      data.extra = {};
+      for(const k of Object.keys(json || {})) if(!KNOWN.includes(k)) data.extra[k] = json[k];
+      data.general_notices = Array.isArray(json.general_notices) ? json.general_notices : null;
+      data.email_imports = Array.isArray(json.email_imports) ? json.email_imports : null;
+      data.projects = (json.projects || []).map(p => ({
+        ...p,
+        id: p.id, name: p.name || 'Untitled project', color: p.color || '#57604F', paused: !!p.paused,
+        share: p.paused ? 0 : (p.share || 0), aim: p.aim || '', next: p.next || '',
+        goals: (p.goals || []).map(g => Object.assign({}, g, { t: g.t || '', s: STATUS[g.s] ? g.s : 'idea' })),
+        log: (p.log || []).slice().sort((a, b) => String(b.d).localeCompare(String(a.d))),
+        // Who wrote each line, the history, and a proposal's flag: kept as they are, only when present.
+        ...(p.proposed_new ? { proposed_new: true } : {}),
+        ...(p.prov ? { prov: p.prov } : {}),
+        ...(Array.isArray(p.history) ? { history: p.history } : {})
+      }));
+      data.history = Array.isArray(json.history) ? json.history : null;
+      loaded.value = true; loadError.value = '';
+    }
+    // The file as the site serves it: Craig's local server, or the example
+    // copy on the published site. quiet: no error message if it isn't there.
+    const example = ref(false);
+    async function load(quiet){
+      try{
+        const res = await fetch('../ai-context/' + FILE, { cache:'no-store' });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        apply(JSON.parse(text));
+        lastText = text;
+        example.value = mode.value === 'browser';
+        return true;
+      }catch(e){
+        if(!quiet) loadError.value = 'Could not load ai-context/' + FILE + '. Connect the Storyhold folder to read it.';
+        return false;
+      }
+    }
+    onMounted(async ()=> {
+      await S.ready; syncMode();
+      S.mountBar(document.getElementById('store-bar'), { onChange: async ()=> { syncMode(); loadError.value = ''; await loadFromStore(); } });
+      if(connected.value) await loadFromStore();
+      // Craig's local copy without a folder: read the file from the local server, read only.
+      if(!loaded.value && mode.value === 'none') await load();
+    });
+    // Back on this tab: show what Claude suggested meanwhile, unless
+    // something here is being changed.
+    // Only when the file really changed, and checked again after the read:
+    // the click that brings the tab forward may have opened an editor.
+    const busy = ()=> dirty.value || saving.value || !!ed.obj || Object.values(editing).some(Boolean);
+    window.addEventListener('focus', async ()=> {
+      if(busy()) return;
+      let cur = null;
+      if(connected.value) cur = await S.read(PATH).catch(()=> null);
+      else if(mode.value === 'none' && loaded.value){
+        try{ const res = await fetch('../ai-context/' + FILE, { cache:'no-store' }); if(res.ok) cur = await res.text(); }catch(e){ /* stay as is */ }
+      }
+      if(cur == null || cur === lastText || busy()) return;
+      try{ apply(JSON.parse(cur)); lastText = cur; }catch(e){ /* keep what is shown */ }
+    });
+    window.addEventListener('beforeunload', e => { if(dirty.value){ e.preventDefault(); e.returnValue = ''; } });
+
+    // ---- drag to sort: projects (cards) and the goals inside one card ----
+    // Dragging starts only from a grip (arm), so text in a card can still be selected.
+    // The new order is saved like any other change.
+    const drag = reactive({ armed:'', kind:'', id:'', pid:'', i:-1, over:'', overI:-1, before:true });
+    function arm(k){ drag.armed = k; }
+    function dragStart(e, kind, p, i){
+      if(kind === 'g'){ e.stopPropagation(); if(drag.armed !== 'g:' + p.id + ':' + i){ e.preventDefault(); return; } }
+      else if(drag.armed !== 'p:' + p.id){ e.preventDefault(); return; }
+      Object.assign(drag, { kind, id: p.id, pid: p.id, i: kind === 'g' ? i : -1, over:'', overI:-1 });
+      e.dataTransfer.effectAllowed = 'move';
+      try{ e.dataTransfer.setData('text/plain', kind === 'g' ? p.goals[i].t : p.name); }catch(_){}
+    }
+    function dragOver(e, kind, p, i){
+      if(drag.kind !== kind || (kind === 'g' && drag.pid !== p.id)) return;
+      e.preventDefault(); if(kind === 'g') e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+      const r = e.currentTarget.getBoundingClientRect();
+      drag.before = kind === 'g' ? e.clientY < r.top + r.height / 2
+        : (r.width > 0 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height / 4 ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2);
+      if(kind === 'g') drag.overI = i; else drag.over = p.id;
+    }
+    function move(arr, from, to){ const [x] = arr.splice(from, 1); arr.splice(from < to ? to - 1 : to, 0, x); }
+    function dropOn(e, kind, p, i){
+      if(drag.kind !== kind || (kind === 'g' && drag.pid !== p.id)) return;
+      e.preventDefault(); if(kind === 'g') e.stopPropagation();
+      if(kind === 'g'){
+        const to = i + (drag.before ? 0 : 1);
+        if(to !== drag.i && to !== drag.i + 1){ move(p.goals, drag.i, to); save(); }
+      } else {
+        const from = data.projects.findIndex(x => x.id === drag.id), at = data.projects.findIndex(x => x.id === p.id);
+        const to = at + (drag.before ? 0 : 1);
+        if(from >= 0 && at >= 0 && to !== from && to !== from + 1){ move(data.projects, from, to); save(); }
+      }
+      dragEnd();
+    }
+    function dragEnd(){ Object.assign(drag, { armed:'', kind:'', id:'', pid:'', i:-1, over:'', overI:-1 }); }
+
+    return { ownerFirst, STATUS, today, data, drag, arm, dragStart, dragOver, dropOn, dragEnd, loaded, loadError, filter, filters, open, editing, checkingIn, checkinText, newGoal,
+      fmtDate, freshCls, freshLabel, lastLabel, freshDays, staleDays,
+      allocated, remaining, activeCount, goalCount, staleCount, segments, shown,
+      more, less, addCheckin, addGoal, removeGoal, togglePause, deleteProject, doneEditing, addProject, save,
+      changesOpen, setGoalStatus, sug, evid, hold, editedHere, suggestedCheckins, ed, isEd, cancelEdit, lineAttrs, saveEdit,
+      newestFirst, fmtStamp, fieldLabel, proposalEvidence, isLink, keepProposal, deleteProposal,
+      links, linkIsConnected, linkTitle, setLink, em, EM_KIND, openEmail, openPaste, closeEmail, emailPrimerHtml, copyPrimer, askYourAi, readAnswer, emMatched, emUnmatched, emTicked, addFromEmail, projectName, dropNotice,
+      connected, mode, pendingHandle, folderName, connectFolder, dirty, saving, saveError, savedAt, example };
+  }
+})
+// The in-place editor for one line Claude suggested: Save or Cancel.
+.component('inplace-editor', {
+  props: ['ed'], emits: ['save', 'cancel'],
+  mounted(){ const f = this.$el.querySelector('textarea, select'); if(f) f.focus(); },
+  template: `<div class="ied">
+    <label class="lbl" style="margin:0">{{ ed.label }}</label>
+    <select v-if="ed.options" class="in" v-model="ed.value" :aria-label="ed.label"><option v-for="o in ed.options" :key="o" :value="o">{{ o }}</option></select>
+    <textarea v-else class="in" v-model="ed.value" :aria-label="ed.label" @keydown.enter.meta.prevent="$emit('save')" @keydown.esc="$emit('cancel')"></textarea>
+    <div class="was" v-if="ed.suggested">Claude suggested: “{{ ed.suggested }}”. Your wording replaces it.</div>
+    <div class="row">
+      <button class="fbtn" style="min-height:36px;padding:6px 14px" :disabled="ed.busy" @click="$emit('save')">Save</button>
+      <button class="tbtn" @click="$emit('cancel')">Cancel</button>
+      <span class="warn" v-if="ed.msg">{{ ed.msg }}</span>
+    </div>
+  </div>`
+})
+.mount('#app');
+</script>
+<script src="../assets/toolbar.js" defer></script>
+</body>
+</html>

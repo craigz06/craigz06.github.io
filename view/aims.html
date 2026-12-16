@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storyhold — Aims</title>
+<link rel="stylesheet" href="../assets/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/checkin.css?v=1">
+<link rel="icon" href="../favicon.ico?v=3">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../assets/personal-bar.js"></script>
+</head>
+<!-- Aims: What you're working on now, and why. Everything here is done by assets/checkin-page.js. -->
+<body data-checkin="aims">
+<div class="main">
+  <p class="eyebrow">Present</p>
+  <h1 class="page-title">Aims</h1>
+  <p class="lede">What you're working on now, and why. It is kept in <code>ai-context/intentions.md</code> in your Storyhold folder, and your AI Primer carries it into any AI chat. New entries are added with the date; nothing already there is changed.</p>
+  <div class="connect-bar" id="ck-connect"></div>
+
+  <div class="ck-card">
+    <h2>Your Aims so far</h2>
+    <div class="ck-current md" id="ck-current"><p class="ck-empty">Loading…</p></div>
+  </div>
+
+  <div class="ck-card">
+    <h2>1. Start your Aims interview</h2>
+    <p>Copy the interview, paste it into a new chat with any AI (Claude, ChatGPT, Gemini…) and answer its questions. It ends with a short summary.</p>
+    <button class="btn-primary" id="ck-copy" type="button">Start your Aims interview</button>
+    <details class="ck-prompt"><summary>See the prompt</summary><pre id="ck-prompt-text"></pre></details>
+  </div>
+
+  <div class="ck-card">
+    <h2>2. Paste the summary back</h2>
+    <p>Paste the whole summary the AI wrote, then review it.</p>
+    <textarea id="ck-paste" rows="8" placeholder="### AIMS — …"></textarea>
+    <p><button class="btn-connect" id="ck-review" type="button">Review it</button></p>
+    <div id="ck-msg"></div>
+  </div>
+
+  <div class="ck-card" id="ck-save-card" hidden>
+    <h2>3. Check it, then save</h2>
+    <p>Change anything that isn't right. Saving adds it to <code>ai-context/intentions.md</code> as a dated entry marked "Source: stated".</p>
+    <div id="ck-fields"></div>
+    <button class="btn-primary" id="ck-save" type="button">Save to my Aims</button>
+    <div id="ck-msg-save"></div>
+  </div>
+</div>
+<script src="../assets/markdown.js"></script>
+<script src="../assets/checkin.js?v=1"></script>
+<script src="../assets/store.js?v=1"></script>
+<script src="../assets/checkin-page.js?v=2"></script>
+<script src="../assets/toolbar.js" defer></script>
+</body>
+</html>

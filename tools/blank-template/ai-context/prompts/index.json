@@ -1,0 +1,3 @@
+{
+  "prompts": ["fact-or-guess.md", "straight-answers.md", "ask-first.md", "plain-language.md", "story-interviewer.md"]
+}

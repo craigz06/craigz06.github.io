@@ -1,0 +1,935 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storyhold — AI Context</title>
+<link rel="stylesheet" href="../assets/vendor/fonts/fonts.css">
+<script src="../assets/vendor/vue.global.prod.js"></script>
+<script src="../assets/objectives.js"></script>
+<script src="../assets/markdown.js"></script>
+<script src="../assets/kit-owner.js"></script>
+<script src="../assets/ai-kit.js"></script>
+<style>
+  :root{
+    --paper:#FBF6EF; --paper-dim:#F6F7F6; --card:#FFFFFF; --ink:#1F2328; --ink-soft:#57606A;
+    --walnut:#24292F; --walnut-dark:#1F2328; --brass:#BCDBFF; --brass-bright:#A6CDFB;
+    --sage:#1A7F37; --rust:#CF222E; --thread:#EAD7C3; --line:#DCE0D9;
+    --shadow: 0 1px 0 rgba(31,35,40,0.06), 0 8px 24px -12px rgba(31,35,40,0.35);
+  }
+  *{box-sizing:border-box;}
+  body{font-family:'Lora', Georgia, serif; margin:0; padding:44px 48px 80px; color:var(--ink); background:var(--paper);}
+  @media (max-width:600px){ body{ padding:24px 16px 60px; } }
+  .main{max-width:960px;margin:0 auto}
+  .back{display:inline-block;margin-bottom:20px; color:var(--ink-soft); text-decoration:none; font-family:'JetBrains Mono',monospace; font-size:0.8rem;}
+  .back:hover{ text-decoration:underline; }
+  h1.page-title{font-family:'Fraunces',serif; font-style:italic; color:var(--walnut-dark); margin:0 0 16px;}
+
+  .connect-bar{ font-size:0.78rem; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .btn-connect{ font-size:0.76rem; padding:5px 12px; border-radius:6px; border:1px solid var(--brass); background:var(--card); color:#1F3557; cursor:pointer; font-family:inherit; }
+  .btn-connect:hover{ background:#fff; }
+  .connected{ font-size:0.8rem; color:var(--sage); background:rgba(111,124,93,0.12); border:1px solid rgba(111,124,93,0.35); border-radius:8px; padding:7px 14px; font-weight:600; }
+  .connect-error, .err{ font-size:0.78rem; color:var(--rust); }
+
+  .lede{ color:var(--ink-soft); font-size:0.92rem; max-width:75ch; margin:0 0 18px; }
+  .lede a{ color:#1F3557; }
+  .kit{ display:inline-flex; align-items:center; gap:12px; margin:0 0 18px; padding:10px 16px 10px 12px; background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); color:var(--ink); text-decoration:none; cursor:grab; user-select:none; }
+  .kit:hover{ border-color:var(--brass); }
+  .kit{ font:inherit; text-align:left; cursor:pointer; }
+  .ritual-btn{ display:flex; width:max-content; max-width:100%; }
+  .ritual-btn.open{ border-color:var(--brass); }
+  a.ritual-btn{ cursor:pointer; }
+  .ritual{ background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:20px 24px; margin:0 0 22px; }
+  .ritual-step{ border-top:1px solid var(--line); padding-top:14px; margin-top:14px; }
+  .ritual-step h3{ margin:0 0 10px; font-family:'Fraunces',serif; font-size:1.1rem; }
+  .step-n{ display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:var(--brass); color:#1F3557; font-family:'JetBrains Mono',monospace; font-size:0.75rem; margin-right:6px; vertical-align:2px; }
+  .ritual-box{ width:100%; min-height:160px; font-family:'JetBrains Mono',monospace; font-size:0.82rem; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); box-sizing:border-box; }
+  .ritual-box.small{ min-height:90px; }
+  .ritual-num{ width:90px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+  .ritual-ok{ color:#1A7F37; font-size:0.88rem; }
+  .proposal{ border:1px solid var(--line); border-left:4px solid var(--line); border-radius:8px; padding:10px 14px; margin:0 0 12px; background:var(--paper); }
+  .proposal.confirmed{ border-left-color:#1A7F37; }
+  .proposal.rejected{ border-left-color:#CF222E; opacity:0.6; }
+  .proposal-head{ display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-soft); }
+  .proposal .md{ font-size:0.92rem; }
+  .objective-sides{ font-size:0.86rem; line-height:1.5; margin:6px 0 10px; border-top:1px solid var(--line); padding-top:8px; }
+  .objective-sides dt{ font-family:'JetBrains Mono',monospace; font-size:0.66rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-soft); }
+  .objective-sides dd{ margin:0 0 8px; overflow-wrap:anywhere; }
+  .btn.danger{ border-color:#CF222E; color:#CF222E; }
+  .primer-todo{ margin-top:12px; }
+  .kit svg{ flex:0 0 auto; }
+  .kit-name{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; font-weight:600; }
+  .kit-note{ font-size:0.76rem; color:var(--ink-soft); }
+  .gen-wrap{ margin-top:26px; border-top:1px dashed var(--line); padding-top:10px; }
+  .gen-wrap summary{ cursor:pointer; font-family:'Fraunces',serif; font-size:1.2rem; color:var(--walnut-dark); }
+  .gen-note{ font-size:0.78rem; color:var(--ink-soft); margin:8px 0 12px; }
+  /* Tabs match the Storyhold left rail: mono, uppercase, letter-spaced, underline when active. */
+  .goal-tabs{ display:flex; flex-wrap:wrap; gap:8px 28px; margin:0 0 20px; align-items:center; }
+  .goal-tab{ font-family:'JetBrains Mono',monospace; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.12em; font-weight:600; color:#000; background:none; border:none; padding:4px 0; cursor:pointer; }
+  .goal-tab:hover, .goal-tab.active{ text-decoration:underline; text-underline-offset:4px; }
+
+  .goal-card{ background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:28px 32px 32px; }
+  @media (max-width:600px){ .goal-card{ padding:20px 16px 24px; } }
+  .goal-head{ display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; margin-bottom:6px; }
+  .goal-title{ font-family:'Fraunces',serif; font-style:italic; font-size:1.7rem; line-height:1.2; color:var(--walnut-dark); margin:0; flex:1 1 320px; }
+  .goal-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .btn{ font-family:inherit; font-size:0.8rem; padding:6px 12px; border-radius:6px; border:1px solid var(--brass); background:var(--card); color:#1F3557; cursor:pointer; }
+  .btn:hover{ background:#fff; }
+  .btn.primary{ background:var(--walnut); border-color:var(--walnut); color:#fff; }
+  .btn.danger{ border-color:var(--rust); color:var(--rust); }
+  .btn:disabled{ opacity:0.5; cursor:default; }
+  .goal-meta{ font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--ink-soft); margin-bottom:18px; }
+
+  /* Rendered Markdown */
+  .md{ line-height:1.7; font-size:1rem; }
+  .md h1,.md h2,.md h3,.md h4{ font-family:'Fraunces',serif; color:var(--walnut-dark); line-height:1.25; margin:1.6em 0 0.5em; }
+  .md h2{ font-size:1.4rem; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .md h3{ font-size:1.15rem; }
+  .md h4{ font-size:1rem; font-style:italic; }
+  .md p{ margin:0 0 1em; max-width:75ch; }
+  .md ul,.md ol{ margin:0 0 1em; padding-left:1.4em; max-width:75ch; }
+  .md li{ margin-bottom:0.45em; }
+  .md img{ max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line); display:block; margin:12px 0; }
+  .md code{ font-family:'JetBrains Mono',monospace; font-size:0.85em; background:var(--paper-dim); padding:1px 5px; border-radius:4px; }
+  .md pre{ background:var(--paper-dim); padding:12px; border-radius:8px; overflow:auto; }
+  .md a{ color:#1F3557; }
+  .md hr{ border:0; border-top:1px solid var(--line); margin:1.6em 0; }
+
+  /* Editor */
+  .field-label{ display:block; font-size:0.75rem; font-family:'JetBrains Mono',monospace; color:var(--ink-soft); margin:14px 0 4px; }
+  .title-input{ width:100%; font-family:'Fraunces',serif; font-size:1.4rem; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  .md-editor{ width:100%; min-height:420px; font-family:'JetBrains Mono',monospace; font-size:0.85rem; line-height:1.55; padding:12px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); resize:vertical; }
+  .md-editor.drop{ border-color:var(--brass); background:#FBF6EF; }
+  .toolbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
+  .hint{ font-size:0.74rem; color:var(--ink-soft); }
+  .preview-wrap{ border-top:1px dashed var(--line); margin-top:22px; padding-top:6px; }
+  .source{ white-space:pre-wrap; font-family:'JetBrains Mono',monospace; font-size:0.82rem; line-height:1.55; background:#fff; border:1px solid var(--line); border-radius:6px; padding:14px; overflow:auto; }
+  .empty-note{ color:var(--ink-soft); font-style:italic; }
+  /* Standing instructions: one on/off switch per prompt */
+  .prompts{ border:1px solid var(--line); border-radius:10px; background:#fff; padding:12px 16px 4px; margin:0 0 14px; }
+  .prompts h2{ font-family:'Fraunces',serif; font-size:1.05rem; margin:0 0 2px; }
+  .prompts .hint{ margin:0 0 6px; }
+  .prompt-row{ display:flex; align-items:center; gap:14px; padding:9px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .prompt-text{ flex:1; font-size:0.84rem; color:var(--ink-soft); }
+  .prompt-text b{ display:block; color:var(--ink); font-size:0.9rem; }
+  .prompt-row input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .prompt-switch{ flex:none; width:40px; height:22px; border-radius:11px; background:#B9B2A6; position:relative; transition:background .15s; }
+  .prompt-switch::after{ content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .15s; }
+  .prompt-row input:checked + .prompt-switch{ background:#2F6B4F; }
+  .prompt-row input:checked + .prompt-switch::after{ left:21px; }
+  .prompt-row input:focus-visible + .prompt-switch{ outline:2px solid #1F3557; outline-offset:2px; }
+  .prompts .err{ display:block; padding:4px 0 8px; }
+  /* AI roles: same rows as the standing instructions, with an icon each */
+  .role-icon{ flex:none; width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:var(--tint); color:var(--label); }
+  .role-icon svg{ width:22px; height:22px; }
+  .roles .prompt-row:has(input:checked) .role-icon{ background:var(--label); color:#fff; }
+
+  /* ---- Colour: one accent per card, from the era tints, the green and
+     navy. --acc is the edge, --wash the header strip, --label the dark
+     text and icon colour. A document keeps its accent in every view. ---- */
+  .acc{ --label:color-mix(in srgb, var(--acc) 40%, #1F2328); --tint:color-mix(in srgb, var(--wash, var(--acc)) 38%, #fff); }
+  .acc-primer{ --acc:#1F3A5F; --wash:#B2C1D1; --label:#1F3A5F; }
+  .acc-goals{ --acc:#1A7F37; --wash:#B9C8A9; --label:color-mix(in srgb, #1A7F37 65%, #1F2328); }
+  .acc-intentions{ --acc:#C5BAD2; }
+  .acc-ai-startup{ --acc:#A9C7C1; }
+  .acc-prompts{ --acc:#D8C79E; }
+  .acc-roles{ --acc:#A9C7C1; --label:#2C5A43; }
+  .acc-transfer{ --acc:#D9BFA6; }
+
+  .section-band{ background:color-mix(in srgb, #B2C1D1 55%, var(--paper)); border-radius:12px; padding:18px 20px 16px; margin:0 0 20px; }
+  .section-band .page-title{ margin-bottom:10px; color:#1F3A5F; }
+  .section-band .lede{ color:var(--ink); margin:0; }
+
+  .prompts.acc, .goal-card.acc, .ritual.acc, .kit.acc{ border-left:6px solid var(--acc); }
+  .kit.acc{ background:var(--tint); }
+  .kit.acc:hover, .kit.acc.open{ border-color:var(--label); border-left-color:var(--acc); }
+  .kit.acc .kit-name{ color:var(--label); }
+  .kit.acc .kit-note{ color:var(--ink); }
+  .kit .doc-page{ fill:#fff; stroke:var(--label, #1F3557); }
+  .kit .doc-fold, .kit .doc-mark{ fill:none; stroke:var(--label, #1F3557); }
+
+  .card-strip{ background:var(--tint); margin:-12px -16px 0; padding:12px 16px 8px; border-radius:0 9px 0 0; }
+  .card-strip h2{ color:var(--label); }
+  .prompts .card-strip .hint{ color:var(--ink); margin:0; }
+  .prompt-row:first-of-type{ border-top:0; }
+
+  .ritual.acc > .hint:first-child{ background:var(--tint); color:var(--ink); margin:-20px -24px 0; padding:14px 24px; border-radius:0 11px 0 0; }
+  .ritual.acc .ritual-step h3{ color:var(--label); }
+  .ritual.acc .step-n{ background:var(--acc); color:#1F2328; }
+
+  .goal-card.acc .goal-head{ background:var(--tint); margin:-28px -32px 10px; padding:18px 32px 14px; border-radius:0 11px 0 0; }
+  @media (max-width:600px){ .goal-card.acc .goal-head{ margin:-20px -16px 10px; padding:14px 16px 12px; } }
+  .goal-card.acc .goal-title, .goal-card.acc .goal-meta{ color:var(--label); }
+
+  .goal-tab.acc{ color:var(--label); padding:5px 8px 4px; border-bottom:3px solid var(--acc); }
+  .goal-tab.acc.active{ background:var(--tint); }
+
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--walnut-dark); color:#fff; padding:9px 18px; border-radius:8px; font-size:0.82rem; z-index:50; }
+</style>
+<link rel="icon" href="../favicon.ico?v=3">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<script src="../assets/operators.js?v=7"></script>
+<script src="../assets/records.js?v=4"></script>
+<script src="../assets/personal-bar.js"></script>
+</head>
+<body>
+<div id="app" class="main">
+  <header class="section-band">
+    <h1 class="page-title">AI Context</h1>
+    <p class="lede">The Markdown an AI reads to understand this archive: the <b>Primer</b> (how to read it, and who {{ ownerFirstName }} is), the <b>Goals</b> and the <b>Intentions</b>. <span v-if="!archiveData">The green <b>Copy Primer</b> button at the top copies all three in one go, to paste into a chat. </span>Local only: none of this is published.</p>
+  </header>
+
+  <!-- Prompts from ai-context/prompts/. The switch edits the file's
+       "include:" header, as Settings > Standard Prompts in Storyhold does. -->
+  <section class="prompts acc acc-prompts" v-if="!archiveData && prompts.length">
+    <div class="card-strip">
+    <h2>Standing instructions</h2>
+    <p class="hint">Each one you switch on is written in full at the end of the primer. {{ prompts.filter(p => p.include).length }} of {{ prompts.length }} on.</p>
+    </div>
+    <label class="prompt-row" v-for="p in prompts" :key="p.file">
+      <span class="prompt-text"><b>{{ p.label }}</b>{{ p.description }}</span>
+      <input type="checkbox" role="switch" :checked="p.include" :aria-label="p.label" @change="togglePrompt(p, $event)">
+      <span class="prompt-switch" aria-hidden="true"></span>
+    </label>
+    <span class="err" v-if="promptError" role="alert">{{ promptError }}</span>
+  </section>
+
+  <!-- AI roles, saved in ai-context/roles.json. What each role tells the AI
+       will come from the role attribute file; for now these are the switches. -->
+  <section class="prompts roles acc acc-roles" v-if="!archiveData">
+    <div class="card-strip">
+    <h2>AI roles</h2>
+    <p class="hint">The roles you want AI to take with you. Each one you switch on is written at the end of the primer, from roles-spec.json. {{ roles.filter(r => r.on).length }} of {{ roles.length }} on.</p>
+    </div>
+    <label class="prompt-row" v-for="r in roles" :key="r.id" :title="r.mission || null">
+      <span class="role-icon" aria-hidden="true" v-html="r.icon"></span>
+      <span class="prompt-text"><b>{{ r.label }}</b>{{ r.description }}</span>
+      <input type="checkbox" role="switch" :checked="r.on" :aria-label="r.label" @change="toggleRole(r, $event)">
+      <span class="prompt-switch" aria-hidden="true"></span>
+    </label>
+    <span class="err" v-if="roleError" role="alert">{{ roleError }}</span>
+  </section>
+
+  <!-- The Update ritual from intentions.md, as a four-step pipeline. Local
+       only: step 4 writes ai-context/intentions.md. -->
+  <button type="button" class="kit ritual-btn acc acc-intentions" v-if="!archiveData" :class="{open: ritual.open}" @click="toggleRitual" title="Run the Update ritual from intentions.md">
+    <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M3 1h19l9 9v27a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" class="doc-page" stroke-width="2"/><path d="M22 1v9h9" class="doc-fold" stroke-width="2"/><path d="M17 17v13M10.5 23.5h13" class="doc-mark" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span><span class="kit-name">Update Intentions</span><br><span class="kit-note">the Update ritual · AI proposes, you confirm, confirmed items are appended</span></span>
+  </button>
+
+  <section class="ritual acc acc-intentions" v-if="ritual.open && !archiveData">
+    <p class="hint">From intentions.md: an AI reads the primer, the intentions log and recent conversations, and proposes changes labeled <b>inferred</b>. You confirm, correct or reject each one. Confirmed entries are added to the Log, which is never rewritten. A confirmed change to Current objectives updates that summary, and the Log keeps the old and new wording. <span v-if="ritual.lastDate">Last log entry: {{ ritual.lastDate }}.</span></p>
+
+    <div class="ritual-step">
+      <h3><span class="step-n">1</span> Copy the ritual prompt</h3>
+      <label class="field-label" for="r-notes">Recent conversations or notes (optional)</label>
+      <textarea id="r-notes" class="ritual-box small" v-model="ritual.notes" placeholder="Paste excerpts from recent AI chats, or notes on what changed. Leave empty if the AI you paste into can already see your recent conversations."></textarea>
+      <div class="toolbar">
+        <button class="btn primary" @click="copyRitualPrompt">Copy ritual prompt</button>
+        <span class="ritual-ok" v-if="ritual.promptNote">{{ ritual.promptNote }}</span>
+      </div>
+      <p class="hint">Paste it into the AI chat that knows your recent work.</p>
+    </div>
+
+    <div class="ritual-step">
+      <h3><span class="step-n">2</span> Paste the AI's reply</h3>
+      <textarea class="ritual-box" v-model="ritual.reply" placeholder="### 2026-11-07 — Short title&#10;- **Objective:** …&#10;- **Why:** …&#10;- **Source:** inferred"></textarea>
+      <div class="toolbar">
+        <button class="btn primary" :disabled="!ritual.reply.trim()" @click="readProposals">Read proposals</button>
+        <span class="err" v-if="ritual.parseError">{{ ritual.parseError }}</span>
+      </div>
+    </div>
+
+    <div class="ritual-step" v-if="ritual.proposals.length">
+      <h3><span class="step-n">3</span> Confirm, correct or reject</h3>
+      <div class="proposal" v-for="(p, i) in ritual.proposals" :key="i" :class="p.status">
+        <div class="proposal-head">
+          <span class="proposal-kind">{{ p.kind === 'primer' ? 'Primer change' : p.kind === 'current' ? 'Current objectives change' : 'Intentions entry' }}</span>
+          <span class="proposal-status">{{ statusLabel(p) }}</span>
+        </div>
+        <textarea v-if="p.editing" class="ritual-box small" v-model="p.text"></textarea>
+        <div v-else class="md" v-html="renderMd(p.status === 'rejected' ? p.text : asStated(p))"></div>
+        <dl class="objective-sides" v-if="p.kind === 'current' && !p.editing && !objectiveView(p).problem">
+          <dt>In the summary now</dt><dd>{{ objectiveView(p).before.replace(/^- /, '').replace(/\*\*/g, '') || '(not listed)' }}</dd>
+          <dt>If confirmed</dt><dd>{{ objectiveView(p).after.replace(/^- /, '').replace(/\*\*/g, '') || '(removed from the summary)' }}</dd>
+        </dl>
+        <div class="err" v-if="p.kind === 'current' && !p.editing && p.status !== 'rejected' && objectiveView(p).problem">{{ objectiveView(p).problem }}</div>
+        <div class="toolbar">
+          <button class="btn" :class="{primary: p.status === 'confirmed' && !p.editing}" @click="confirmProposal(p)">{{ p.editing ? 'Done correcting' : '✓ Confirm' }}</button>
+          <button class="btn" v-if="!p.editing" @click="p.editing = true; p.corrected = true; p.status = 'pending'">✎ Correct</button>
+          <button class="btn" :class="{danger: p.status === 'rejected'}" @click="p.status = 'rejected'; p.editing = false">✕ Reject</button>
+        </div>
+      </div>
+      <label class="field-label" for="r-friction">Friction check (optional): times you had to re-explain or correct the AI since the last update</label>
+      <input id="r-friction" class="ritual-num" type="number" min="0" v-model="ritual.friction">
+    </div>
+
+    <div class="ritual-step" v-if="ritual.proposals.length || ritual.saveNote">
+      <h3><span class="step-n">4</span> Save to intentions.md</h3>
+      <p class="hint" v-if="confirmedCurrent.length"><b>{{ confirmedCurrent.length }} confirmed change{{ confirmedCurrent.length === 1 ? '' : 's' }} to Current objectives.</b> Each also adds a Log entry with the old and new wording.</p>
+      <p class="hint">{{ confirmedLog.length }} intentions entr{{ confirmedLog.length === 1 ? 'y' : 'ies' }} confirmed<span v-if="ritual.friction !== '' && ritual.friction !== null"> plus the friction check</span>. They go at the end of the Log, marked <b>stated</b>.</p>
+      <div class="toolbar">
+        <button class="btn primary" :disabled="ritual.saving || pendingCount > 0 || (!confirmedLog.length && !confirmedCurrent.length && (ritual.friction === '' || ritual.friction === null))" @click="appendRitual">{{ ritual.saving ? 'Saving…' : 'Save to intentions.md' }}</button>
+        <span class="hint" v-if="pendingCount">{{ pendingCount }} still to decide.</span>
+      </div>
+      <div class="err" v-if="ritual.saveError">{{ ritual.saveError }}</div>
+      <p class="ritual-ok" v-if="ritual.saveNote">{{ ritual.saveNote }}</p>
+      <div v-if="confirmedPrimer.length" class="primer-todo">
+        <p class="hint"><b>{{ confirmedPrimer.length }} confirmed primer change{{ confirmedPrimer.length === 1 ? '' : 's' }}.</b> The primer isn't append-only, so make these by hand.</p>
+        <div class="toolbar">
+          <button class="btn" @click="copyPrimerChanges">Copy primer changes</button>
+          <button class="btn" @click="openPrimerEditor">Open Primer editor</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Import/Export lives in Storyhold's feed (the holding stories plus the
+       import-tool cards). Local only, like the section itself. -->
+  <a class="kit ritual-btn acc acc-transfer" v-if="!archiveData" href="../lifeline.html?open=holding" title="Open Import/Export in Storyhold">
+    <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M3 1h19l9 9v27a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" class="doc-page" stroke-width="2"/><path d="M22 1v9h9" class="doc-fold" stroke-width="2"/><path d="M17 16v13M11.5 23.5l5.5 5.5 5.5-5.5" fill="none" class="doc-mark" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span><span class="kit-name">Import/Export</span><br><span class="kit-note">held stories, contributions and imports · review before anything is published</span></span>
+  </a>
+
+  <div class="connect-bar" v-if="!archiveData">
+    <span v-if="connectedFolderName" class="connected">✓ Connected — edits save to disk</span>
+    <button v-else class="btn-connect" @click="connectFolder">{{ connectLabel }}</button>
+    <span class="connect-error" v-if="connectError">{{ connectError }}</span>
+  </div>
+
+  <div class="goal-tabs" v-if="goals.length || !archiveData">
+    <button v-for="g in goals" :key="g.id" class="goal-tab acc" :class="['acc-' + g.id, {active: current && current.id === g.id}]" @click="select(g.id)">{{ g.title || g.id }}</button>
+  </div>
+
+  <p class="empty-note" v-if="!goals.length && !editing">No documents yet.</p>
+
+  <!-- Viewing -->
+  <article class="goal-card acc" :class="'acc-' + current.id" v-if="current && !editing">
+    <div class="goal-head">
+      <h2 class="goal-title">{{ current.title }}</h2>
+      <div class="goal-actions">
+        <button class="btn" @click="copyDoc" title="Copy this document's text to the clipboard"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><rect x="5" y="5" width="9" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 5V2.5A1.5 1.5 0 0 0 9.5 1h-6A1.5 1.5 0 0 0 2 2.5v8A1.5 1.5 0 0 0 3.5 12H5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Copy</button>
+        <button class="btn" v-if="!current.generated" @click="showSource = !showSource">{{ showSource ? 'View formatted' : 'View Markdown' }}</button>
+        <button class="btn" @click="downloadMd">{{ current.generated ? 'Download .txt' : 'Download .md' }}</button>
+        <button class="btn primary" v-if="!archiveData && !current.generated" @click="startEdit">✎ Edit</button>
+      </div>
+    </div>
+    <div class="goal-meta" v-if="current.updated">Updated {{ shortDate(current.updated) }}</div>
+    <p class="hint" v-if="current.generated">Primer, Intentions and Goals in one file. Click Copy, then paste it into a new chat with any AI (ChatGPT, Claude, …).<span v-if="!archiveData"> It's built from the other three tabs each time you open this page, save a tab or copy it.</span></p>
+    <div class="source" v-if="showSource || current.generated">{{ current.markdown }}</div>
+    <div class="md" v-else-if="(current.markdown || '').trim()" v-html="renderMd(current.markdown)"></div>
+    <p class="empty-note" v-else>Nothing written here yet.<span v-if="!archiveData"> Click Edit to write this document, with images if you like.</span></p>
+  </article>
+
+  <!-- Editing -->
+  <article class="goal-card acc" :class="'acc-' + draft.id" v-if="editing && draft">
+    <div class="goal-head"><h2 class="goal-title">Editing {{ draft.title }}</h2></div>
+    <p class="hint">Saves only ai-context/{{ draft.id }}.md.</p>
+
+    <label class="field-label" for="g-md">Markdown</label>
+    <div class="toolbar">
+      <label class="btn">＋ Add image<input type="file" accept="image/*" multiple hidden @change="onPickImages"></label>
+      <span class="hint">You can also paste a screenshot or drop an image file into the box.</span>
+    </div>
+    <textarea id="g-md" ref="mdBox" class="md-editor" :class="{drop: dropping}" v-model="draft.markdown" spellcheck="true"
+              placeholder="# Write in Markdown…"
+              @paste="onPaste" @dragover.prevent="dropping = true" @dragleave="dropping = false" @drop.prevent="onDrop"></textarea>
+    <div class="err" v-if="editError">{{ editError }}</div>
+    <div class="toolbar">
+      <button class="btn primary" :disabled="saving" @click="save">{{ saving ? 'Saving…' : 'Save' }}</button>
+      <button class="btn" :disabled="saving" @click="cancelEdit">Cancel</button>
+    </div>
+    <div class="preview-wrap">
+      <span class="field-label">Preview</span>
+      <div class="md" v-html="renderMd(draft.markdown)"></div>
+    </div>
+  </article>
+
+  <div class="toast" v-if="toastMsg">{{ toastMsg }}</div>
+</div>
+
+<script>
+const { createApp, reactive, ref, computed, nextTick, onMounted } = Vue;
+createApp({
+  setup(){
+    // Baked (archive) mode carries every goal as window.__ARCHIVE_DATA__
+    // and is read-only; otherwise goals/ is fetched and editable.
+    const archiveData = window.__ARCHIVE_DATA__ || null;
+    const fromLifeline = new URLSearchParams(location.search).get('from') === 'lifeline';
+    const backHref = '../lifeline.html';
+    const backLabel = 'Storyhold';
+    // "who Craig is" in the lede; the blank Storyhold names its owner.
+    const ownerFirstName = String((window.StoryholdKitOwner && (window.StoryholdKitOwner.bioFallbackName || window.StoryholdKitOwner.ownerName)) || '').split(' ')[0] || 'you';
+
+    const toastMsg = ref('');
+    function flashToast(msg){
+      toastMsg.value = msg;
+      setTimeout(()=>{ if(toastMsg.value === msg) toastMsg.value = ''; }, 2500);
+    }
+    function shortDate(iso){
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+    }
+    function renderMd(src){
+      return window.ForebearsMarkdown.renderMarkdown(src || '', { imageBase: '../ai-context/' });
+    }
+
+    // ---- read ----
+    // Each tab is one Markdown file: ai-context/<id>.md. Baked mode gets
+    // them all from window.__ARCHIVE_DATA__ (read-only).
+    const DOCS = [{ id:'primer', title:'Primer' }, { id:'goals', title:'Goals' }, { id:'intentions', title:'Intentions' }, { id:'ai-startup', title:'Storyhold AI Primer', generated:'lifeline-ai-kit.txt' }];
+    const TAB_KEY = 'lifeline-ai-context-tab';
+    const goals = reactive([]);
+    const currentId = ref('');
+    const current = computed(()=> goals.find(g => g.id === currentId.value) || null);
+    const showSource = ref(false);
+    function select(id){
+      if(editing.value && draft.value && draft.value.markdown !== current.value.markdown && !confirm('Discard unsaved changes to ' + current.value.title + '?')) return;
+      editing.value = false; draft.value = null; editError.value = '';
+      currentId.value = id; showSource.value = false;
+      try{ localStorage.setItem(TAB_KEY, id); }catch(e){ /* storage unavailable -- ignore */ }
+      const q = new URLSearchParams(location.search); q.set('tab', id);
+      history.replaceState(null, '', location.pathname + '?' + q.toString());
+    }
+    // The kit tab is built from ai-context/ (primer, intentions, goals) by
+    // assets/ai-kit.js -- the same code as the site build -- whenever the
+    // page loads and after every save, so it never needs a build step.
+    async function buildKit(){ return window.StoryholdKit.buildOwnerKit('../'); }
+    async function refreshKitTab(){
+      const tab = goals.find(g => g.generated);
+      if(!tab) return;
+      try{ tab.markdown = await buildKit(); tab.updated = new Date().toISOString(); }
+      catch(e){ console.warn('Could not build the AI primer', e); tab.markdown = ''; }
+    }
+    async function loadGoals(){
+      if(archiveData){ goals.push(...(archiveData.docs || [])); }
+      else{
+        for(const d of DOCS){
+          let doc = { ...d, markdown:'', updated:'' };
+          if(d.generated){ goals.push(doc); continue; } // built below, from the other three
+          try{
+            const res = await fetch('../ai-context/' + d.id + '.md', { cache:'no-store' });
+            if(res.ok){ doc.markdown = await res.text(); doc.updated = res.headers.get('last-modified') || ''; }
+          }catch(e){ console.warn('Could not load', d.id); }
+          goals.push(doc);
+        }
+      }
+      if(!archiveData) await refreshKitTab();
+      let saved = '';
+      try{ saved = localStorage.getItem(TAB_KEY) || ''; }catch(e){ /* ignore */ }
+      let wanted = new URLSearchParams(location.search).get('tab') || location.hash.slice(1) || saved;
+      if(wanted === 'chatgpt-startup') wanted = 'ai-startup'; // former name of the tab
+      const pick = goals.find(g => g.id === wanted) || goals.find(g => g.id === 'primer') || goals[0];
+      currentId.value = pick ? pick.id : '';
+    }
+    // Copies the document's Markdown as-is, ready to paste into an AI's
+    // custom instructions or a chat.
+    async function copyDoc(){
+      const text = (current.value && current.value.markdown) || '';
+      try{ await navigator.clipboard.writeText(text); }
+      catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      flashToast('Copied ' + current.value.title + ' to the clipboard.');
+    }
+    function downloadMd(){
+      const g = current.value; if(!g) return;
+      const blob = new Blob([g.markdown], { type:'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = g.generated || (g.id + '.md'); a.click();
+      setTimeout(()=> URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // ---- write: File System Access, sharing the IndexedDB root handle
+    // with lifeline.html so an already-connected folder reconnects here. ----
+    const rootHandle = ref(null);
+    const connectError = ref('');
+    const pendingHandle = ref(null);
+    const connectedFolderName = ref('');
+    const connectLabel = computed(()=> pendingHandle.value ? 'Reconnect Storyhold folder' : 'Connect to Storyhold folder');
+    function describeError(e){ return (e && e.name ? e.name : 'Error') + ': ' + (e && e.message ? e.message : String(e)); }
+
+    const IDB_NAME = 'forebears-fs', IDB_STORE = 'handles', IDB_KEY = 'root';
+    function idbOpen(){
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSaveHandle(handle){
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(handle, IDB_KEY);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbLoadHandle(){
+      const db = await idbOpen();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function useHandle(handle){
+      handle = await window.StoryholdRecords.checkFolder(handle);
+      rootHandle.value = handle;
+      connectedFolderName.value = handle.name;
+    }
+    async function connectFolder(){
+      try{
+        let handle = pendingHandle.value;
+        if(handle){
+          const perm = await handle.requestPermission({ mode:'readwrite' });
+          if(perm !== 'granted') throw new Error('Permission state "' + perm + '" instead of "granted".');
+        } else {
+          handle = await window.showDirectoryPicker({ mode:'readwrite' });
+          handle = await window.StoryholdRecords.checkFolder(handle);
+          try{ await idbSaveHandle(handle); }catch(e){ console.warn('Could not remember folder', e); }
+        }
+        await useHandle(handle);
+        pendingHandle.value = null;
+        connectError.value = '';
+        flashToast('Connected to ' + handle.name + '.');
+      }catch(e){
+        if(e.name !== 'AbortError'){ console.error(e); connectError.value = describeError(e); }
+      }
+    }
+    async function tryAutoReconnect(){
+      try{
+        const handle = await idbLoadHandle();
+        if(!handle) return;
+        const perm = await handle.queryPermission({ mode:'readwrite' });
+        if(perm === 'granted') await useHandle(handle); else pendingHandle.value = handle;
+      }catch(e){ /* File System Access unsupported here -- ignore */ }
+    }
+    async function writeFile(dir, filename, data){
+      const fh = await dir.getFileHandle(filename, { create:true });
+      const w = await fh.createWritable();
+      await w.write(data);
+      await w.close();
+    }
+    // Every write goes through here: no connected Storyhold folder, no write.
+    async function ensureConnected(){
+      if(!rootHandle.value && pendingHandle.value){
+        try{
+          const perm = await pendingHandle.value.requestPermission({ mode:'readwrite' });
+          if(perm === 'granted'){ await useHandle(pendingHandle.value); pendingHandle.value = null; }
+        }catch(e){ /* fall through to the error below */ }
+      }
+      if(!rootHandle.value) throw new Error('Connect the Storyhold folder first (button at the top). Nothing was saved.');
+    }
+    async function goalsDir(){
+      await ensureConnected();
+      return rootHandle.value.getDirectoryHandle('ai-context', { create:true });
+    }
+
+    // ---- standing instructions ----
+    const prompts = reactive([]);
+    const promptError = ref('');
+    async function loadPrompts(){
+      if(archiveData) return;
+      try{
+        const list = await fetch('../ai-context/prompts/index.json', { cache:'no-store' });
+        if(!list.ok) return;
+        for(const file of (await list.json()).prompts || []){
+          const res = await fetch('../ai-context/prompts/' + file, { cache:'no-store' });
+          if(!res.ok) continue;
+          const head = ((await res.text()).replace(/\r\n?/g, '\n').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+          const field = k => ((head.match(new RegExp('^' + k + ':[ \\t]*(.*)$', 'm')) || [])[1] || '').trim();
+          prompts.push({ file, label: field('label') || field('name') || file.replace(/\.md$/, ''),
+            description: field('description'), include: !/^(false|no|off)$/i.test(field('include')) });
+        }
+      }catch(e){ console.warn('Could not load the standing instructions', e); }
+    }
+    async function togglePrompt(p, e){
+      const box = e.target, want = box.checked;
+      promptError.value = '';
+      try{
+        await ensureConnected();
+        const dir = await (await rootHandle.value.getDirectoryHandle('ai-context')).getDirectoryHandle('prompts');
+        const md = await (await (await dir.getFileHandle(p.file)).getFile()).text();
+        await writeFile(dir, p.file, window.StoryholdKit.setPromptInclude(md, want));
+        p.include = want;
+        flashToast(p.label + (want ? ' is on: included in your primer.' : ' is off: left out of your primer.'));
+        refreshKitTab();
+      }catch(err){
+        console.error(err);
+        box.checked = p.include;
+        promptError.value = 'Could not save: ' + describeError(err);
+      }
+    }
+
+    // ---- AI roles ----
+    // Stored as { "roles": { "<id>": true|false } } in ai-context/roles.json.
+    const SVG = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    const roles = reactive([
+      { id:'therapist', label:'Therapist', description:'Emotional understanding and support',
+        icon: SVG('<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4 3.5V17H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M12 14.2s-3.2-1.9-3.2-4a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.1-3.2 4-3.2 4z"/>') },
+      { id:'coach', label:'Coach', description:'Motivation, development and achievement',
+        icon: SVG('<path d="M2.5 20 9 9l4 6 2.5-3.5L21.5 20z"/><path d="M15.5 11.5V3.5"/><path d="M15.5 3.5h4.5l-1.3 1.7 1.3 1.8h-4.5"/>') },
+      { id:'teacher', label:'Teacher', description:'Learning and intellectual development',
+        icon: SVG('<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11v4.5c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8V11"/><path d="M22 9v5.5"/>') },
+      { id:'advisor', label:'Advisor', description:'Judgment and decision support',
+        icon: SVG('<path d="M12 3v18M8 21h8M5 7h14"/><path d="M5 7 2.5 13a2.5 2.5 0 0 0 5 0z"/><path d="M19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>') },
+      { id:'assistant', label:'Assistant', description:'Organization and execution',
+        icon: SVG('<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V2.8h6V4"/><path d="m8 10 1.3 1.3L11.5 9M13.5 10.2H16M8 15.5l1.3 1.3 2.2-2.3M13.5 15.7H16"/>') },
+      { id:'collaborator', label:'Collaborator', description:'Creativity and joint problem-solving',
+        icon: SVG('<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/><path d="M12 7.6v8.8"/>') }
+    ].map(r => Object.assign(r, { on:false, mission:'' })));
+    const roleError = ref('');
+    async function loadRoles(){
+      if(archiveData) return;
+      try{
+        const res = await fetch('../ai-context/roles.json', { cache:'no-store' });
+        const saved = !res.ok ? {} : (await res.json()).roles || {};
+        roles.forEach(r => { r.on = saved[r.id] === true; });
+      }catch(e){ console.warn('Could not load the AI roles', e); }
+      try{
+        const res = await fetch('../ai-context/roles-spec.json', { cache:'no-store' });
+        if(!res.ok) return;
+        const spec = (await res.json()).roles || [];
+        roles.forEach(r => { const d = spec.find(x => x.role_id === r.id); if(d) r.mission = d.mission || ''; });
+      }catch(e){ console.warn('Could not load the AI roles', e); }
+    }
+    async function toggleRole(r, e){
+      const box = e.target, want = box.checked;
+      roleError.value = '';
+      try{
+        await ensureConnected();
+        const dir = await rootHandle.value.getDirectoryHandle('ai-context', { create:true });
+        const state = {};
+        roles.forEach(x => { state[x.id] = x.id === r.id ? want : x.on; });
+        await writeFile(dir, 'roles.json', JSON.stringify({ roles: state }, null, 2) + '\n');
+        r.on = want;
+        flashToast(r.label + (want ? ' is on: included in your primer.' : ' is off: left out of your primer.'));
+        refreshKitTab();
+      }catch(err){
+        console.error(err);
+        box.checked = r.on;
+        roleError.value = 'Could not save: ' + describeError(err);
+      }
+    }
+
+    // ---- edit ----
+    const editing = ref(false);
+    const isNew = ref(false);
+    const draft = ref(null);
+    const saving = ref(false);
+    const editError = ref('');
+    const dropping = ref(false);
+    const mdBox = ref(null);
+
+    function startEdit(){
+      draft.value = { id: current.value.id, title: current.value.title, markdown: current.value.markdown };
+      isNew.value = false; editError.value = ''; editing.value = true;
+    }
+    function cancelEdit(){ editing.value = false; draft.value = null; }
+
+    function slugify(t){
+      return String(t || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    }
+
+    // The kit leaves out "> ✎ ..." hint lines. If someone typed at the end of
+    // a hint line instead of below it, move that text onto its own paragraph
+    // so the primer does not drop it with the hint.
+    function separateTypedText(md, previousMd){
+      const hints = String(previousMd || '').split('\n').filter(l => /^>[ \t]*✎/.test(l));
+      if(!hints.length) return md;
+      return md.split('\n').map(line => {
+        if(!/^>[ \t]*✎/.test(line)) return line;
+        const hint = hints.filter(h => line.length > h.length && line.startsWith(h)).sort((a, b) => b.length - a.length)[0];
+        return hint ? hint + '\n\n' + line.slice(hint.length).trim() : line;
+      }).join('\n');
+    }
+
+    // Saves only ai-context/<tab id>.md -- never the other two documents.
+    async function save(){
+      editError.value = '';
+      saving.value = true;
+      try{
+        const dir = await goalsDir();
+        const id = draft.value.id;
+        const markdown = separateTypedText(draft.value.markdown.replace(/\r\n?/g, '\n'), current.value.markdown).replace(/\s+$/, '') + '\n';
+        await writeFile(dir, id + '.md', markdown);
+        const doc = goals.find(g => g.id === id);
+        if(doc){ doc.markdown = markdown; doc.updated = new Date().toISOString(); }
+        editing.value = false; draft.value = null;
+        flashToast('Saved ai-context/' + id + '.md.');
+        refreshKitTab();
+      }catch(e){
+        console.error(e);
+        editError.value = describeError(e);
+      }finally{
+        saving.value = false;
+      }
+    }
+    // ---- images: shrunk in the browser (longest side 1600px, JPEG), saved
+    // to ai-context/images/ right away so the preview shows them, and linked
+    // into the Markdown at the cursor as ![name](images/<file>). ----
+    function compressImage(file){
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Could not compress image.')), 'image/jpeg', 0.85);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image.')); };
+        img.src = url;
+      });
+    }
+    async function addImages(files){
+      const imgs = Array.from(files).filter(f => /^image\//.test(f.type));
+      if(!imgs.length) return;
+      editError.value = '';
+      try{
+        const dir = await (await goalsDir()).getDirectoryHandle('images', { create:true });
+        let insert = '';
+        for(const f of imgs){
+          const base = slugify(f.name.replace(/\.[^.]+$/, '')) || 'image';
+          const name = base + '-' + Date.now().toString(36) + '.jpg';
+          await writeFile(dir, name, await compressImage(f));
+          insert += '\n![' + (base.replace(/-/g, ' ')) + '](images/' + name + ')\n';
+        }
+        const ta = mdBox.value;
+        const pos = ta ? ta.selectionStart : draft.value.markdown.length;
+        const text = draft.value.markdown;
+        draft.value.markdown = text.slice(0, pos) + insert + text.slice(pos);
+        await nextTick();
+        if(ta){ ta.focus(); ta.selectionStart = ta.selectionEnd = pos + insert.length; }
+        flashToast(imgs.length === 1 ? 'Image added.' : imgs.length + ' images added.');
+      }catch(e){
+        console.error(e);
+        editError.value = describeError(e);
+      }
+    }
+    function onPickImages(e){ addImages(e.target.files); e.target.value = ''; }
+    function onPaste(e){
+      const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
+      if(files.some(f => /^image\//.test(f.type))){ e.preventDefault(); addImages(files); }
+    }
+    function onDrop(e){ dropping.value = false; addImages(e.dataTransfer.files); }
+
+    // ---- Update ritual (intentions.md, "## Update ritual"): copy a prompt,
+    // paste the AI's proposals, confirm/correct/reject each, append the
+    // confirmed ones to the Log. Append-only: the write is refused unless
+    // every earlier line of the file is still there, unchanged. ----
+    const ritual = reactive({ open:false, notes:'', promptNote:'', reply:'', parseError:'', proposals:[], friction:'', saving:false, saveError:'', saveNote:'', lastDate:'' });
+    const today = () => {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    };
+    const docText = id => ((goals.find(g => g.id === id) || {}).markdown || '');
+    function lastLogDate(md){
+      const dates = [...md.matchAll(/^### (\d{4}-\d{2}-\d{2})/gm)].map(m => m[1]).sort();
+      return dates.length ? dates[dates.length - 1] : '';
+    }
+    function toggleRitual(){
+      ritual.open = !ritual.open;
+      ritual.lastDate = lastLogDate(docText('intentions'));
+    }
+    async function copyText(text){
+      try{ await navigator.clipboard.writeText(text); return true; }
+      catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        let ok = false; try{ ok = document.execCommand('copy'); }catch(e2){ ok = false; }
+        ta.remove(); return ok;
+      }
+    }
+    // Intentions only for now: the AI isn't asked for primer changes, and any
+    // it sends anyway are dropped. Set true to bring primer proposals back.
+    const RITUAL_PRIMER_CHANGES = false;
+    function ritualPrompt(){
+      const since = lastLogDate(docText('intentions'));
+      return [
+        'Run the Update ritual described at the end of intentions.md below.',
+        '',
+        'Read primer.md, intentions.md' + (ritual.notes.trim() ? ', the recent-conversation notes,' : '') + ' and the recent conversations you can see' + (since ? ' since ' + since : '') + '. Propose only changes that are new: objectives that started, changed or were dropped' + (RITUAL_PRIMER_CHANGES ? ', and primer facts that are now wrong or missing' : '') + '. Follow the "Rules for any AI reading this file" in intentions.md: never rewrite past entries; if a reason was not given, write "not recorded" rather than supplying one.',
+        '',
+        'Also check the "Current objectives" summary in intentions.md against the whole Log, including entries older than your last update, and against what changed in our conversations. Where the summary is missing an objective, states one wrongly or still lists a dropped one, propose a CURRENT change. A plan or one-off task is not by itself a current objective.',
+        ...(RITUAL_PRIMER_CHANGES ? [] : ['', 'This update covers intentions.md only. Do not propose changes to primer.md; it is included for context.']),
+        '',
+        'HOW TO PRESENT YOUR REPLY',
+        'Put your entire reply inside ONE code block marked as plain text, so I can copy it with one click and paste it as a .txt file. Write nothing before or after the code block. Inside the code block, use exactly the format below, keep the "### " at the start of each heading line, and separate proposals with blank lines.',
+        '',
+        '### YYYY-MM-DD — Short title',
+        '- **Objective:** what the objective now is',
+        '- **Replaces:** date of the entry it replaces (leave this line out if none)',
+        '- **Why:** the reason I gave, or "not recorded"',
+        '- **Source:** inferred',
+        '',
+        'For a change to the Current objectives summary, use this instead, one block per objective. For update or remove, copy the name exactly as the summary writes it in bold:',
+        '',
+        '### CURRENT — Name of the objective',
+        '- **Action:** add, update or remove',
+        '- **Statement:** the objective in one or two sentences, on one line (leave this line out for remove)',
+        '- **Date:** YYYY-MM-DD of the decision it rests on',
+        '- **Why:** the reason I gave, or "not recorded"',
+        '- **Source:** inferred',
+        '',
+        ...(RITUAL_PRIMER_CHANGES ? [
+          'For a change to the primer, use:',
+          '',
+          '### PRIMER — Short title',
+          '- **Change:** what to add, fix or remove, and in which section',
+          '- **Why:** the reason',
+          '- **Source:** inferred',
+          ''
+        ] : []),
+        'Use the date the change happened, not today, when you know it. If nothing should change, put only the words NO CHANGES inside the code block.',
+        '',
+        '===== primer.md =====',
+        docText('primer').trim(),
+        '',
+        '===== intentions.md =====',
+        docText('intentions').trim(),
+        ...(ritual.notes.trim() ? ['', '===== recent-conversation notes =====', ritual.notes.trim()] : []),
+        '',
+        '===== your task =====',
+        // Repeated last: after pages of primer and log, an AI tends to
+        // comment on the material instead of doing the task at the top.
+        'Now run the Update ritual. Do not summarize or comment on the material above. Reply with ONE plain-text code block containing only the proposals, each starting with "### ", in the exact format given at the top, or containing only: NO CHANGES'
+      ].join('\n');
+    }
+    async function copyRitualPrompt(){
+      const text = ritualPrompt();
+      ritual.promptNote = (await copyText(text)) ? '✓ Copied (' + text.length.toLocaleString() + ' characters). Paste it into the AI chat.' : 'Copy failed: the browser blocked the clipboard.';
+    }
+    function readProposals(){
+      ritual.parseError = ''; ritual.saveNote = ''; ritual.saveError = '';
+      // The prompt asks for one plain-text code block; drop its ``` or ~~~
+      // fences if they came along with the paste.
+      const reply = ritual.reply.replace(/\r\n?/g, '\n').replace(/^\s*(?:```|~~~)[\w-]*\s*$/gm, '').trim();
+      if(/^no changes\.?$/i.test(reply)){ ritual.proposals = []; ritual.parseError = 'The AI proposed no changes.'; return; }
+      // Text selected and copied from a chat loses its Markdown ("###",
+      // "- **Why:**"), so headings and fields are recognized with or without
+      // it and rewritten in the log's exact format.
+      const HEAD = /^\s*(?:#{1,6}\s*)?\**\s*(\d{4}-\d{2}-\d{2}|PRIMER|CURRENT)\s*[—–-]\s*(.+?)\s*\**\s*$/i;
+      const FIELD = /^\s*(?:[-*•]\s*)?\**\s*(Objective|Replaces|Why|Source|Change|Action|Statement|Date)\s*\**\s*:\s*\**\s*(.*?)\s*$/i;
+      const blocks = [];
+      for(const line of reply.split('\n')){
+        const h = line.match(HEAD);
+        if(h){ blocks.push(['### ' + h[1].toUpperCase() + ' — ' + h[2]]); continue; }
+        if(!blocks.length || !line.trim()) continue;
+        const f = line.match(FIELD);
+        blocks[blocks.length - 1].push(f ? '- **' + f[1][0].toUpperCase() + f[1].slice(1).toLowerCase() + ':** ' + f[2] : line.trim());
+      }
+      if(!blocks.length){ ritual.parseError = 'No proposals found. Each one should start with a heading like "2026-11-07 — Title".'; return; }
+      const primerCount = blocks.filter(b => /^###\s+PRIMER\b/.test(b[0])).length;
+      const kept = RITUAL_PRIMER_CHANGES ? blocks : blocks.filter(b => !/^###\s+PRIMER\b/.test(b[0]));
+      if(!RITUAL_PRIMER_CHANGES && primerCount){
+        ritual.parseError = 'Skipped ' + primerCount + ' primer suggestion' + (primerCount === 1 ? '' : 's') + ': this update covers intentions only.' + (kept.length ? '' : ' No intentions entries were proposed.');
+      }
+      ritual.proposals = kept.map(b => ({
+        kind: /^###\s+PRIMER\b/.test(b[0]) ? 'primer' : /^###\s+CURRENT\b/.test(b[0]) ? 'current' : 'log',
+        text: b.join('\n'), status:'pending', editing:false, corrected:false
+      }));
+    }
+    // Confirmed means Craig said so: the entry's Source becomes "stated".
+    function asStated(p){
+      if(p.status !== 'confirmed') return p.text;
+      return /\*\*Source:\*\*/.test(p.text) ? p.text.replace(/(\*\*Source:\*\*\s*).*/, '$1stated') : p.text + '\n- **Source:** stated';
+    }
+    function statusLabel(p){
+      if(p.editing) return 'correcting';
+      if(p.status === 'confirmed') return p.corrected ? 'corrected · stated' : 'confirmed · stated';
+      if(p.status === 'rejected') return 'rejected';
+      return 'inferred · undecided';
+    }
+    const Objectives = window.StoryholdObjectives;
+    const objectiveView = p => Objectives.preview(docText('intentions'), Objectives.parse(p.text), today());
+    // A summary change that can't be applied stays undecided.
+    function confirmProposal(p){
+      p.editing = false;
+      p.status = p.kind === 'current' && objectiveView(p).problem ? 'pending' : 'confirmed';
+    }
+    const confirmedCurrent = computed(()=> ritual.proposals.filter(p => p.kind === 'current' && p.status === 'confirmed'));
+    const confirmedLog = computed(()=> ritual.proposals.filter(p => p.kind === 'log' && p.status === 'confirmed'));
+    const confirmedPrimer = computed(()=> ritual.proposals.filter(p => p.kind === 'primer' && p.status === 'confirmed'));
+    const pendingCount = computed(()=> ritual.proposals.filter(p => p.status === 'pending' || p.editing).length);
+
+    async function appendRitual(){
+      ritual.saveError = ''; ritual.saveNote = '';
+      if(editing.value && draft.value && draft.value.id === 'intentions'){ ritual.saveError = 'Finish or cancel the Intentions edit first.'; return; }
+      ritual.saving = true;
+      try{
+        const dir = await goalsDir();
+        // Read from disk, not the page, so an edit made elsewhere isn't lost.
+        const before = (await (await (await dir.getFileHandle('intentions.md')).getFile()).text()).replace(/\r\n?/g, '\n');
+        const entries = confirmedLog.value.map(asStated);
+        // The summary changes first; its record of old and new wording joins the Log.
+        const changed = Objectives.apply(before, confirmedCurrent.value.map(p => Objectives.parse(p.text)), today());
+        entries.push(...changed.log);
+        const base = changed.text;
+        const friction = String(ritual.friction ?? '').trim();
+        if(friction !== '') entries.push('### ' + today() + ' — Update ritual\n- **Friction check:** re-explained or corrected the AI ' + friction + ' time' + (friction === '1' ? '' : 's') + ' since the last update.\n- **Source:** stated');
+        if(!entries.length) throw new Error('Nothing confirmed to append.');
+        const block = entries.join('\n\n');
+        // End of the Log = just before "## Update ritual" (or end of file).
+        const at = base.search(/^## Update ritual\b/m);
+        const after = at < 0 ? '' : base.slice(at);
+        const head = (at < 0 ? base : base.slice(0, at)).replace(/\s+$/, '');
+        const next = head + '\n\n' + block + '\n' + (after ? '\n' + after : '');
+        // Append-only check: removing the new block must give back the old file.
+        const norm = s => s.replace(/\s+$/, '').replace(/\n{3,}/g, '\n\n');
+        if(norm(next.replace('\n\n' + block + '\n', '\n')) !== norm(base)) throw new Error('Append check failed: the earlier text would change. Nothing was saved.');
+        await writeFile(dir, 'intentions.md', next);
+        const check = (await (await (await dir.getFileHandle('intentions.md')).getFile()).text());
+        if(check !== next) throw new Error('Saved file doesn\'t match what was written. Check ai-context/intentions.md.');
+        const doc = goals.find(g => g.id === 'intentions');
+        if(doc){ doc.markdown = next; doc.updated = new Date().toISOString(); }
+        ritual.lastDate = lastLogDate(next);
+        ritual.saveNote = '✓ Appended ' + entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies') + ' to ai-context/intentions.md.' + (changed.log.length ? ' Updated ' + changed.log.length + ' current objective' + (changed.log.length === 1 ? '' : 's') + '; all other earlier text verified unchanged.' : ' Earlier text verified unchanged.') + ' The AI primer picks it up on the next build.';
+        ritual.proposals = ritual.proposals.filter(p => p.kind === 'primer' && p.status === 'confirmed');
+        ritual.reply = ''; ritual.friction = '';
+        refreshKitTab();
+      }catch(e){
+        console.error(e);
+        ritual.saveError = describeError(e);
+      }finally{
+        ritual.saving = false;
+      }
+    }
+    async function copyPrimerChanges(){
+      const ok = await copyText(confirmedPrimer.value.map(asStated).join('\n\n'));
+      flashToast(ok ? 'Copied the primer changes.' : 'Copy failed.');
+    }
+    function openPrimerEditor(){
+      select('primer');
+      if(currentId.value === 'primer') startEdit();
+    }
+
+    onMounted(async () => {
+      loadPrompts();
+      loadRoles();
+      await loadGoals();
+      if(!archiveData) tryAutoReconnect();
+    });
+
+    return {
+      archiveData, backHref, backLabel, ownerFirstName, ritual, toggleRitual, copyRitualPrompt, readProposals, asStated, statusLabel, confirmProposal, objectiveView, confirmedCurrent, confirmedLog, confirmedPrimer, pendingCount, appendRitual, copyPrimerChanges, openPrimerEditor, goals, current, select, showSource, renderMd, shortDate, downloadMd, copyDoc,
+      connectFolder, connectLabel, connectError, connectedFolderName,
+      editing, isNew, draft, saving, editError, dropping, mdBox, startEdit, cancelEdit, save,
+      onPickImages, onPaste, onDrop, toastMsg, prompts, promptError, togglePrompt, roles, roleError, toggleRole
+    };
+  }
+}).mount('#app');
+</script>
+<script src="../assets/toolbar.js" defer></script>
+</body>
+</html>
